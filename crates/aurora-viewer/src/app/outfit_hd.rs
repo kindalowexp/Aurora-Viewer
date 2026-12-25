@@ -394,7 +394,7 @@ impl App {
                 }
                 let text = match e {
                     upload::Error::PriceChanged(Some(cost)) => aurora_i18n::tr!("app-outfit-hd-price-changed", cost = cost).to_owned(),
-                    upload::Error::Unknown | upload::Error::Uncertain(_) | upload::Error::Verification => {
+                    upload::Error::Unknown | upload::Error::Uncertain(_) | upload::Error::Verification(_) => {
                         aurora_i18n::tr!("app-outfit-hd-unknown").to_owned()
                     }
                     upload::Error::Rejected | upload::Error::Refused(_) => aurora_i18n::tr!("app-outfit-hd-refused").to_owned(),

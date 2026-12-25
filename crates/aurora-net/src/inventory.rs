@@ -33,7 +33,7 @@ pub fn created_date(seconds: i64) -> String {
     format!("{day:02}/{month:02}/{year}")
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct InvFolder {
     pub id: Uuid,
     pub parent: Uuid,

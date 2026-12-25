@@ -14264,6 +14264,825 @@ shape-param-11001-label = ホバー
 shape-param-11001-min = 低く
 shape-param-11001-max = 高く
 
+# Outfit Studio (app/outfit_studio.rs)
+
+outfit-studio-title = Outfit Studio
+outfit-studio-open = Open the Outfit Studio
+outfit-studio-help = Drag an item or a saved look onto your look, or click it: it goes on at once and only its place changes, so your avatar is the preview. Shift keeps what the place holds. Drag something from the board back to the wardrobe to take it off. Places, categories, favorites, pictures you take here and the history are kept on this computer only.
+outfit-studio-restricted = Your inventory is hidden by an RLVa restriction.
+outfit-studio-loading = Loading your outfit data…
+outfit-studio-items = Items
+outfit-studio-looks = Looks
+outfit-studio-categories = Categories
+outfit-studio-search-items = Search items
+outfit-studio-search-looks = Search saved looks
+outfit-studio-sort = Sort
+outfit-studio-sort-newest = 新しい順
+outfit-studio-sort-name = By name
+outfit-studio-sort-kind = By type
+outfit-studio-sort-point = By attachment point
+outfit-studio-sort-favorites = Favorites first
+outfit-studio-sort-last-worn = Recently worn
+outfit-studio-sort-most-worn = Most worn
+outfit-studio-all = All
+outfit-studio-favorites = Favorites
+outfit-studio-favorite = Favorite
+outfit-studio-worn = Worn
+outfit-studio-no-items = No item matches.
+outfit-studio-clear-search = 検索をクリア
+outfit-studio-clear-filters = 絞り込みを解除
+outfit-studio-no-items-at-all = インベントリに着られるものはまだありません。
+outfit-studio-not-worn-yet = Not worn yet
+outfit-studio-not-worn-yet-tip = Items you have not put on since Aurora began counting what you wear, and are not wearing now.
+outfit-studio-fits-body = Fits my body
+outfit-studio-fits-body-tip = Only items made for your { $brand } body, or for no body in particular. The body is read from the names of what you wear; an item that names only other bodies is hidden.
+outfit-studio-selected = { $count } selected
+outfit-studio-select-clear = Clear the selection
+outfit-studio-wear-all = Wear all
+outfit-studio-wear-all-tip = Wears every selected item at once, each on its own place: a place that holds one thing is swapped, jewelry and accessories are added, everything else stays.
+outfit-studio-wear-all-tip-adding = Wears every selected item at once and keeps what is already on (Always add is on).
+outfit-studio-select-categories-tip = Put the selected items in a category, or take them out
+outfit-studio-select-belongs-tip = Choose where the selected items belong on your look
+outfit-studio-select-favorite-tip = Mark the selected items as favorites, or unmark them when they all are
+outfit-studio-no-looks = No saved look in My Outfits yet.
+outfit-studio-card-tip = Click to wear it, or drag it onto a place. Shift keeps what the place holds.
+outfit-studio-worn-tip = You are wearing this.
+outfit-studio-look-tip = Click to wear it: the places it fills are swapped, your body stays. Drop it on Body to wear only its body.
+outfit-studio-wear = Wear
+outfit-studio-wear-add = Wear and keep what the place holds
+outfit-studio-take-off = Take off
+outfit-studio-belongs-auto = Automatic
+outfit-studio-photo = Take a picture of it on me
+outfit-studio-photo-forget = Remove my picture
+outfit-studio-photo-mode = Photo for the Studio
+outfit-studio-photo-take = Take photo
+outfit-studio-photo-taking = Taking the photo…
+outfit-studio-photo-reframe = Frame it again
+outfit-studio-photo-cancel = Cancel
+outfit-studio-show-original = Show in inventory
+outfit-studio-look-wear = Wear (keep my body)
+outfit-studio-look-body = Wear only its body
+outfit-studio-look-replace = Replace everything I wear
+outfit-studio-look-add = Add it to what I wear
+outfit-studio-look-count = { $count ->
+    [one] { $count } item
+   *[other] { $count } items
+    }
+outfit-studio-look-all-worn = You are wearing all of it.
+outfit-studio-look-show = Show what’s in it
+outfit-studio-look-back = Back to all looks
+outfit-studio-look-more = More for this look
+outfit-studio-look-empty = Nothing in this look can be worn.
+outfit-studio-look-update = Update with what I wear
+outfit-studio-look-rename = Rename…
+outfit-studio-look-duplicate = Duplicate
+outfit-studio-look-delete = Delete…
+outfit-studio-look-copy-name = { $name } copy
+outfit-studio-look-rename-title = Rename the look
+outfit-studio-look-rename-do = Rename
+outfit-studio-look-update-title = Update the look
+outfit-studio-look-update-ask = “{ $name }” will hold what you wear now instead of what it holds. The items themselves stay in your inventory.
+outfit-studio-look-update-do = Update
+outfit-studio-look-delete-title = Delete the look
+outfit-studio-look-delete-ask = Move “{ $name }” to the Trash? The items in it stay in your inventory: the look only links to them.
+outfit-studio-look-delete-ask-own = Move “{ $name }” to the Trash? Anything in it that is not a link goes to the Trash with it.
+outfit-studio-look-delete-do = Move to the Trash
+outfit-studio-look-same-title = This name is taken
+outfit-studio-look-same-name = A look named “{ $name }” exists. Replace it with what you wear?
+outfit-studio-look-replace-do = Replace
+outfit-studio-look-save-new = Save as new
+outfit-studio-look-msg-updating = Saving what you wear to “{ $name }”…
+outfit-studio-look-msg-renaming = Renaming “{ $old }” to “{ $name }”…
+outfit-studio-look-msg-trashing = Moving “{ $name }” to the Trash…
+outfit-studio-your-look = Your look
+outfit-studio-live = What you drop here goes on at once.
+outfit-studio-drop-here = Drag here
+outfit-studio-show-all = Show all { $count }
+outfit-studio-all-places = Back to all places
+outfit-studio-own-place = Own place on the look
+outfit-studio-own-place-tip = Shows this category as a box of its own on your look, like Hair or Shoes. Dropping an item on it puts it in the category and wears it beside everything else.
+outfit-studio-place-body = Body (base)
+outfit-studio-place-hair = Hair
+outfit-studio-place-top = Top
+outfit-studio-place-bottom = Bottom
+outfit-studio-place-combo = Combo
+outfit-studio-place-underwear = Underwear
+outfit-studio-place-stockings = Stockings
+outfit-studio-place-shoes = Shoes
+outfit-studio-place-jewelry = Jewelry
+outfit-studio-place-accessories = Accessories
+outfit-studio-place-alpha = Alphas
+outfit-studio-place-hud = HUDs
+outfit-studio-camera-front = Front
+outfit-studio-camera-side = Side
+outfit-studio-camera-back = Back
+outfit-studio-camera-tip = Look at your avatar from this side. The camera comes back when the Studio closes.
+outfit-studio-undo = Undo
+outfit-studio-undo-to = Back to before “{ $label }”
+outfit-studio-shuffle = Shuffle
+outfit-studio-shuffle-tip = Puts on a new mix from your wardrobe: hair, clothes and shoes. With Favorites or a category picked in the wardrobe, only from those. Locked places stay.
+outfit-studio-lock-tip = Keep this place when shuffling
+outfit-studio-msg-shuffled = New mix: { $names }.
+outfit-studio-msg-shuffle-nothing = Nothing to shuffle: every place is locked or has nothing else to wear.
+outfit-studio-save = Save as an outfit
+outfit-studio-save-name = Name of the new outfit
+outfit-studio-save-tip = Saves what you wear now to My Outfits.
+outfit-studio-hint-places = アイテムやルックを場所にドラッグします。場所をクリックすると、そこに着けられるものが表示されます。
+outfit-studio-msg-on = { $name } is on.
+outfit-studio-msg-off = Off: { $names }.
+outfit-studio-msg-rest = Everything else stays.
+outfit-studio-msg-body-stays = Your body stays.
+outfit-studio-msg-moved = { $name } now belongs to { $place }.
+outfit-studio-msg-taken-off = { $name } is off.
+outfit-studio-msg-wrong-place = { $name } belongs to { $place }. Drag it there, or right-click it and choose where it belongs.
+outfit-studio-msg-already-on = You are already wearing { $name }.
+outfit-studio-msg-not-wearable = This cannot be worn.
+outfit-studio-msg-too-many = That would be more than { $limit } attachments. Take something off first.
+outfit-studio-msg-too-much-clothing = That would be more than { $limit } clothing layers.
+outfit-studio-msg-queued = { $name } goes on as soon as the last change is done.
+outfit-studio-msg-more-to-choose = あと { $count } 枚のカードで選択が必要です。次のカードを選ぶには、もう一度「Wear all」を押してください。
+outfit-studio-msg-saving = Saving “{ $name }” to My Outfits…
+outfit-studio-msg-photo-done = { $name } has its picture now.
+outfit-studio-msg-photo-failed = The picture could not be saved: { $error }
+outfit-studio-age-minutes = { $count ->
+    [one] { $count } minute ago
+   *[other] { $count } minutes ago
+    }
+outfit-studio-age-hours = { $count ->
+    [one] { $count } hour ago
+   *[other] { $count } hours ago
+    }
+outfit-studio-age-days = { $count ->
+    [one] { $count } day ago
+   *[other] { $count } days ago
+    }
+outfit-studio-alphas = Alphas
+outfit-studio-no-alphas = No alpha worn.
+outfit-studio-huds = HUDs
+outfit-studio-no-huds = No HUD worn.
+outfit-studio-detach-hud = Detach this HUD
+outfit-studio-detach-all-huds = Detach all HUDs
+outfit-studio-reattach-huds = Put the HUDs back on
+outfit-studio-set-title = Goes with it
+outfit-studio-set-tip = The other pieces of the product folder this item came in, grouped by folder. Click one to wear it, drag it onto a place, or right-click it for more.
+outfit-studio-set-wear-all = Wear the whole set
+outfit-studio-history = History
+outfit-studio-no-history = Nothing to go back to yet.
+outfit-studio-new-category = New category name
+outfit-studio-add-category = Add the category
+outfit-studio-delete-category = Delete the category
+outfit-studio-rules = Sorting rules
+outfit-studio-new-rule = New rule
+outfit-studio-rule-words = Words in the name, separated by commas (word* for a prefix)
+outfit-studio-add-rule = Add the rule
+outfit-studio-delete-rule = Delete the rule
+outfit-studio-cat-tops = Tops
+outfit-studio-cat-bottoms = Bottoms
+outfit-studio-cat-combos = Combos
+outfit-studio-cat-underwear = Underwear
+outfit-studio-cat-stockings = Stockings
+outfit-studio-cat-hats = Hats
+outfit-studio-cat-gloves = Gloves
+outfit-studio-cat-ears = Ears, horns, tails and wings
+outfit-studio-cat-held = Held things
+outfit-studio-cat-weapons = Weapons
+outfit-studio-cat-skins = Skins
+outfit-studio-cat-makeup = Makeup
+outfit-studio-cat-tattoos = Tattoos
+outfit-studio-cat-aos = AOs and poses
+outfit-studio-cat-shoes = Shoes
+outfit-studio-cat-hair = Hair
+outfit-studio-cat-jewelry = Jewelry
+outfit-studio-cat-huds = HUDs
+outfit-studio-cat-body = Body
+outfit-studio-cat-head = Head
+outfit-studio-cat-alphas = Alphas
+outfit-studio-cat-other = Other
+outfit-studio-try-again = Try again
+outfit-studio-preview-not-worn = Not worn yet
+outfit-studio-preview-worn = { $count ->
+    [one] Worn once · last { $age }
+   *[other] Worn { $count } times · last { $age }
+    }
+outfit-studio-preview-worn-count = { $count ->
+    [one] Worn once
+   *[other] Worn { $count } times
+    }
+outfit-studio-preview-board-tip = Drag it back to the wardrobe, or press Delete, to take it off.
+outfit-studio-intro-title = How the Studio works
+outfit-studio-intro-drag = Drag a card onto a place to wear it. Only that place changes.
+outfit-studio-intro-look = Drop a look to change everything except your body.
+outfit-studio-intro-undo = Undo, or pick a moment in History, to go back.
+outfit-studio-intro-more = Right-click anything for more.
+outfit-studio-intro-done = Got it
+outfit-studio-intro-show = Show how the Studio works
+outfit-studio-thumb-arriving = Still on its way to your avatar.
+outfit-studio-thumb-missing = It did not arrive on your avatar.
+outfit-studio-board-count = { $count ->
+    [one] { $count } piece
+   *[other] { $count } pieces
+    }
+outfit-studio-card-size-tip = Card size ({ $key } + mouse wheel over the cards)
+outfit-studio-card-size-small = Small cards
+outfit-studio-card-size-medium = Medium cards
+outfit-studio-card-size-large = Large cards
+outfit-studio-filter-places = Places
+outfit-studio-filter-places-tip = Show only the items of one place of your look, or of one of your categories
+outfit-studio-filter-any-place = Every place
+outfit-studio-filter-more-kinds = その他の種類
+outfit-studio-find-for-place = ここに着けられるものをワードローブに表示
+outfit-studio-filter-clear = Show every place again
+outfit-studio-found = { $count ->
+    [one] { $count } item
+   *[other] { $count } items
+    }
+outfit-studio-age-short-minutes = { $count } min
+outfit-studio-age-short-hours = { $count } h
+outfit-studio-age-short-days = { $count } d
+outfit-studio-take-all-off = Take all off
+outfit-studio-take-all-off-tip = Takes off every piece on this place in one change; Undo puts them all back.
+outfit-studio-place-by-name = Sorted A–Z. Click to show the pieces in the order they were put on.
+outfit-studio-place-worn-order = In the order they were put on. Click to sort A–Z.
+outfit-studio-place-empty = Nothing worn here
+outfit-studio-place-empty-hint = Drag a piece here from the wardrobe to wear it.
+outfit-studio-busy = Putting on…
+outfit-studio-missing-short = { $count ->
+    [one] One object did not arrive
+   *[other] { $count } objects did not arrive
+    }
+outfit-studio-try-again-tip = Asks again for the objects that did not arrive.
+outfit-studio-missing-dismiss = Dismiss
+outfit-studio-msg-retrying = { $count ->
+    [one] Asking again for the missing object…
+   *[other] Asking again for { $count } missing objects…
+    }
+outfit-studio-spotlight-put-on = Just put on
+outfit-studio-spotlight-worn = Worn now
+outfit-studio-spotlight-not-worn = In your wardrobe
+outfit-studio-spotlight-close = Back to the whole look
+outfit-studio-spotlight-take-off-tip = Take it off. Nothing else changes.
+outfit-studio-spotlight-wear-tip = Wear it: only { $place } changes.
+outfit-studio-spotlight-photo = Photo
+outfit-studio-spotlight-photo-tip = Take a picture of it on you, the camera framed on its place, and show it as its picture. Kept on this computer only.
+outfit-studio-spotlight-photo-off = Wear it first to take its picture.
+outfit-studio-spotlight-favorite-add = Mark it as a favorite
+outfit-studio-spotlight-favorite-remove = Unmark it as a favorite
+outfit-studio-spotlight-wearing = You are wearing
+outfit-studio-spotlight-saved-look = Saved look
+outfit-studio-spotlight-pieces = { $count ->
+    [one] { $count } piece
+   *[other] { $count } pieces
+    }
+outfit-studio-spotlight-places = { $count ->
+    [one] on { $count } place
+   *[other] on { $count } places
+    }
+outfit-studio-spotlight-look-all = All of it is worn
+outfit-studio-spotlight-look-extra = { $count ->
+    [one] Plus { $count } piece not in it
+   *[other] Plus { $count } pieces not in it
+    }
+outfit-studio-spotlight-empty = Nothing on your look yet
+outfit-studio-spotlight-hint = Rest the pointer on a piece to see it here. Drag pieces from the wardrobe onto a place, or click them; drag one back to take it off.
+outfit-studio-spotlight-piece-tip = Click to see it here. Right-click for more.
+outfit-studio-body-head = Head
+outfit-studio-body-mesh = Body
+outfit-studio-body-no-head = No mesh head
+outfit-studio-body-no-body = No mesh body
+outfit-studio-body-no-head-tip = None of the worn pieces is named like a mesh head: the avatar shows its system head.
+outfit-studio-body-no-body-tip = None of the worn pieces is named like a mesh body: the avatar shows its system body.
+outfit-studio-body-shape = Shape
+outfit-studio-body-skin = Skin
+outfit-studio-body-eyes = Eyes
+outfit-studio-body-hair = Hair base
+outfit-studio-body-part-tip = { $kind }: a body part never comes off, it is only replaced by another one dropped here.
+outfit-studio-body-more = +{ $count } more
+outfit-studio-category-yours = Your categories
+outfit-studio-category-none = None yet
+outfit-studio-category-built-in = Built in
+outfit-studio-category-built-in-tip = Comes with the Studio: you can change its rules, not its name.
+outfit-studio-category-new = New category
+outfit-studio-category-empty = Make categories of your own, such as Makeup, Nails or Party: each one becomes a filter of the wardrobe, and can have a place of its own on your look.
+outfit-studio-category-own-badge = Own place
+outfit-studio-category-count = { $count ->
+    [one] One item
+   *[other] { $count } items
+    }
+outfit-studio-category-by-you = { $count } put here by you
+outfit-studio-category-by-rules = { $count } by the rules
+outfit-studio-category-name-tip = Type a new name and press Enter to rename the category.
+outfit-studio-category-wardrobe = Show in the wardrobe
+outfit-studio-category-wardrobe-tip = Shows every item of this category in the Items tab.
+outfit-studio-category-show-all = Show all
+outfit-studio-category-items = In this category
+outfit-studio-category-no-items = Nothing here yet. Put items here from their menu in the wardrobe, or add a rule above.
+outfit-studio-category-by-hand = Put here by you
+outfit-studio-category-by-rule = Put here by a rule
+outfit-studio-category-keep = Keep it here
+outfit-studio-category-add-too = Put it in this category too
+outfit-studio-category-take-out = Take it out of this category
+outfit-studio-category-decline = Not in this category: the rules stop putting it here
+outfit-studio-category-proposed = Also proposed by the rules
+outfit-studio-category-proposed-tip = These items are in other categories you chose for them, so they only come here once you confirm.
+outfit-studio-category-more = { $count ->
+    [one] And one more
+   *[other] And { $count } more
+    }
+outfit-studio-category-delete-ask = Delete the category “{ $name }”? Its rules go with it; your items stay in your inventory.
+outfit-studio-category-delete-do = Delete
+outfit-studio-category-cancel = Cancel
+outfit-studio-category-no-rules = No rule puts items here yet.
+outfit-studio-rule-name = Name contains { $words }
+outfit-studio-rule-point = Worn on { $points }
+outfit-studio-rule-type = Type is { $types }
+outfit-studio-rule-and = and
+outfit-studio-rule-tip = An item comes here when it matches every line; within a line, one of the words, points or types is enough.
+outfit-studio-rule-switch-tip = Turn the rule on or off
+outfit-studio-edit-rule = Change the rule
+outfit-studio-rule-open = Add a rule
+outfit-studio-rule-save = Save the rule
+outfit-studio-rule-name-label = Name contains
+outfit-studio-rule-point-label = Worn on
+outfit-studio-rule-type-label = Type is
+outfit-studio-rule-add-point = Point
+outfit-studio-rule-add-type = Type
+outfit-studio-rule-remove = Click to remove
+outfit-studio-rule-empty = Give the rule a word, an attachment point or a type.
+outfit-studio-drop-put-on = Put on { $place }
+outfit-studio-drop-replaces = Replaces { $names }
+outfit-studio-drop-moves = Moves to { $place }
+outfit-studio-drop-pieces = { $count ->
+    [one] Puts on one piece
+   *[other] Puts on { $count } pieces
+    }
+outfit-studio-drop-belongs = Belongs on { $place }
+outfit-studio-drop-already-on = Already worn
+outfit-studio-drop-not-wearable = Cannot be worn
+outfit-studio-drop-too-many = Over { $limit } attachments
+outfit-studio-drop-too-much-clothing = Over { $limit } clothing layers
+outfit-studio-drop-stays = Stays on
+outfit-studio-drop-stays-tip = Only another body part replaces it.
+outfit-studio-side-show = Show the alphas, HUDs and history
+outfit-studio-side-hide = Hide the alphas, HUDs and history
+outfit-studio-move-to-place = Move to place
+outfit-studio-move-fixed-tip = Body parts, alphas and HUDs always keep their own place.
+outfit-studio-menu-no-categories-tip = Make your own categories in the Categories tab, then sort items into them here.
+outfit-studio-photo-wear-first = Put it on first: the picture is taken of it on you.
+outfit-studio-preview-worn-now = Worn now
+outfit-studio-preview-worn-on = Worn now, on { $point }
+outfit-studio-preview-goes-on = Goes on { $point }
+outfit-studio-preview-made-for = Made for { $brands }
+outfit-studio-preview-not-for-body = Made for { $brands }, not for your { $body } body
+outfit-studio-preview-no-copy = No copy
+outfit-studio-photo-focus-key = Alt+click
+outfit-studio-photo-focus = aim at a point
+outfit-studio-photo-orbit-key = Ctrl+Alt+drag
+outfit-studio-photo-orbit = turn around it
+outfit-studio-photo-zoom-key = Mouse wheel
+outfit-studio-photo-zoom = closer or farther
+outfit-studio-key-close = Close a place
+outfit-studio-key-search = Search
+outfit-studio-key-camera = Camera
+outfit-studio-key-click = + click
+outfit-studio-select-key-plain = A plain click still wears a card.
+outfit-studio-select-key-pick = Pick a card, or let it go
+outfit-studio-select-key-range = Pick every card up to this one
+outfit-studio-lock-on-tip = Kept when shuffling: click to let the Shuffle change it again
+outfit-studio-shuffle-locked = Locked: { $places }
+outfit-studio-look-all-on-tip = Every piece of this look is on, with more besides.
+outfit-studio-look-is-worn = This is the look you are wearing.
+outfit-studio-always-add = Always add, never replace
+outfit-studio-always-add-tip = On: a piece you drop is added to what you wear and never replaces anything. Hold Shift to replace once.
+outfit-studio-card-tip-adding = Click to add it to what you wear, or drag it onto a place. Shift replaces what the place holds.
+outfit-studio-wear-replace = Wear and replace what the place holds
+outfit-studio-drop-adds = Add to { $place }
+outfit-studio-clash-point = Takes { $names } off the { $point }
+outfit-studio-clash-place = Also takes off { $names }
+outfit-studio-clash-kind = Replaces { $names }, only one at a time
+outfit-studio-clash-comes-off = Comes off: { $names }
+outfit-studio-msg-added = Added beside { $names }.
+outfit-studio-msg-replaced = Replaced: { $names }.
+outfit-studio-hidden-show-folder = Show “{ $folder }” in the Studio again
+outfit-studio-hidden-hide-own-folder = Hide its folder from the Studio
+outfit-studio-hidden-system-tip = It lies loose in one of the inventory's own folders, such as Objects or Clothing, which cannot be hidden. Put it in a folder of your own to hide it.
+outfit-studio-hidden-msg-hidden = “{ $folder }” and its subfolders are hidden from the Studio. Bring them back from the Studio's settings, under Hidden folders.
+outfit-studio-hidden-msg-shown = “{ $folder }” shows in the Studio again.
+outfit-studio-hidden-missing = Missing folder
+outfit-studio-hidden-missing-detail = Not in your inventory, or not loaded yet
+outfit-studio-hidden-show = Show again
+outfit-studio-hidden-remove = Remove
+outfit-studio-hidden-show-all = Show all again
+outfit-studio-hidden-inventory-hide = Hide from the Outfit Studio
+outfit-studio-hidden-inventory-show = Show in the Outfit Studio
+outfit-studio-hidden-inventory-parent = Hidden from the Outfit Studio with its parent
+outfit-studio-furniture = Probably furniture
+outfit-studio-furniture-tip = { $count ->
+    [one] { $count } object looks like furniture, so the other filters leave it out.
+   *[other] { $count } objects look like furniture, so the other filters leave them out.
+    } Right-click one and choose "This is wearable" to keep it with your clothes.
+outfit-studio-wearable = This is wearable
+outfit-studio-wearable-tip = The Studio took this for furniture and left it out of the wardrobe. Choose this to keep it with your clothes for good.
+outfit-studio-msg-wearable = { $name } stays with your clothes now.
+outfit-studio-skip-furniture = Skip furniture by itself
+outfit-studio-skip-furniture-tip = Hides the objects that look like furniture: never worn, and kept in a folder with nothing to wear or named like a chair, sofa or lamp. A good guess, not a certainty: "Probably furniture" shows them, and "This is wearable" in an item's menu brings one back.
+outfit-studio-variant-pick-body = The outlined version is made for your { $brand } body.
+outfit-studio-variant-pick-hint = Pick the version to wear.
+outfit-studio-variant-any-body = Any body
+outfit-studio-variant-worn-tip = Worn now
+outfit-studio-variant-wear-tip = Wear this version instead
+outfit-studio-variant-auto-here = Wear the version for my body by itself here
+outfit-studio-variant-group-tip = Group these: one card for all their versions
+outfit-studio-variant-group-already = These are one card already
+outfit-studio-variant-group-too-many = A card holds { $count } versions at most
+outfit-studio-variant-msg-grouped = { $count } versions on one card now.
+outfit-studio-variant-grouping = Group versions into one card
+outfit-studio-variant-auto = Wear the version for my body by itself
+outfit-studio-look-add-to = Add to a look
+outfit-studio-look-edit-hint = Drop pieces here to add them. Point at a piece to take it out of the look.
+outfit-studio-look-edit-busy = Wait a moment: the last change is still on its way.
+outfit-studio-look-edit-loading = This look is still loading. Try again in a moment.
+outfit-studio-look-edit-kept = This look also holds gestures or folder links, which would be lost here. Change it in your inventory instead.
+outfit-studio-look-edit-inside = This piece is stored inside the look’s own folder, not linked. Move it in your inventory to take it out.
+outfit-studio-look-edit-last = A look keeps at least one piece. To get rid of all of it, delete the look.
+outfit-studio-look-take-out-tip = Take it out of this look. The item stays in your inventory.
+outfit-studio-look-drop-add = Add to “{ $look }”
+outfit-studio-look-drop-already = Already in this look
+outfit-studio-look-msg-adding = Adding { $names } to “{ $look }”…
+outfit-studio-look-msg-adding-instead = Adding { $names } to “{ $look }” in place of { $old }…
+outfit-studio-look-msg-already = Already in “{ $look }”: { $names }.
+outfit-studio-look-msg-taking-out = Taking { $name } out of “{ $look }”…
+outfit-studio-base-use = Use as a base
+outfit-studio-base-ao = AO set with this base
+outfit-studio-base-ao-none = Keep the AO as it is
+outfit-studio-bases = Bases
+outfit-studio-bases-tip = Switch to another base: only the head, body, shape, skin, eyes and hair base change.
+outfit-studio-bases-current = Base: { $name }
+outfit-studio-bases-title = Your bases
+outfit-studio-bases-none = Right-click a look on the Looks tab and choose “Use as a base” to list it here.
+outfit-studio-bases-pieces = Body pieces: { $count }
+outfit-studio-bases-no-pieces = No body pieces
+outfit-studio-bases-no-pieces-tip = This look holds nothing for the Body place, so it cannot be a base.
+outfit-studio-bases-ao = AO: { $name }
+outfit-studio-bases-worn-tip = You wear this base. Click to put back any of its pieces you took off.
+outfit-studio-bases-switch-tip = Click to switch to this base. Its body pieces and HUDs go on, the other bases' come off, and everything else stays.
+outfit-studio-msg-base-on = { $name } is now a base: pick it from the Body place.
+outfit-studio-msg-base-off = { $name } is no longer a base.
+outfit-studio-msg-base-ao = The AO now uses the { $name } set.
+outfit-studio-msg-base-ao-missing = The AO set { $name } of this base is gone from your AO sets.
+outfit-studio-inbox-open = Sort { $count } unplaced
+outfit-studio-inbox-open-tip = Go through the pieces the Studio could not place, one large picture at a time, and give each one its place with a number key
+outfit-studio-inbox-title = Unsorted
+outfit-studio-inbox-intro = These pieces have no place yet, so the look shows them with the accessories. Press a number to give each one its place.
+outfit-studio-inbox-progress = { $at } of { $total }
+outfit-studio-inbox-where = Where does it go?
+outfit-studio-inbox-place-tip = Give it the place { $place } and go to the next piece
+outfit-studio-inbox-back = Back
+outfit-studio-inbox-back-tip = The piece before
+outfit-studio-inbox-skip = Skip
+outfit-studio-inbox-skip-tip = Leave it for now and show the next piece
+outfit-studio-inbox-try = Try on
+outfit-studio-inbox-try-tip = Wear it to see it on your avatar. Take it off again with the same button.
+outfit-studio-inbox-done = Done
+outfit-studio-inbox-done-tip = Back to the wardrobe. What you sorted is kept.
+outfit-studio-inbox-now-on = Now on { $place }
+outfit-studio-inbox-hint = Its folder name suggests { $places }
+outfit-studio-inbox-point = Attaches to { $point }
+outfit-studio-inbox-picture-tip = Drag it onto a place of the look to wear it there. Right-click for more.
+outfit-studio-inbox-done-title = All sorted
+outfit-studio-inbox-done-all = Every piece has a place now.
+outfit-studio-inbox-done-skipped = { $count ->
+    [one] { $count } skipped: it stays with the accessories until you give it a place.
+   *[other] { $count } skipped: they stay with the accessories until you give them a place.
+    }
+outfit-studio-inbox-again = Go through the skipped ones
+outfit-studio-photos-missing = { $count } without a picture
+outfit-studio-photos-missing-tip = Take a photo of every worn piece that has no picture, one after another
+outfit-studio-photos-none = Every worn piece has a picture already.
+outfit-studio-photos-progress = { $number } of { $count }
+outfit-studio-photos-auto = Each photo is taken by itself once the camera stops moving.
+outfit-studio-photos-take-now = Take now
+outfit-studio-photos-skip = Skip
+outfit-studio-photos-skip-tip = Leave this piece without a photo and go on to the next one
+outfit-studio-photos-stop = Stop
+outfit-studio-photos-stop-tip = End the photos here. The ones already taken are kept.
+outfit-studio-photos-done = { $taken ->
+    [one] Took { $taken } photo
+   *[other] Took { $taken } photos
+    }{ $failed ->
+    [0] { "" }
+   *[other] , { $failed } failed
+    }{ $skipped ->
+    [0] { "" }
+   *[other] , { $skipped } skipped
+    }{ $left ->
+    [0] { "" }
+   *[other] , { $left } left
+    }.
+outfit-studio-badge-hud = HUD
+outfit-studio-badge-alpha = Alpha
+outfit-studio-empty-body = Drag a body, head, skin or shape here
+outfit-studio-empty-hair = Drag hair here
+outfit-studio-empty-top = Drag a top here
+outfit-studio-empty-bottom = Drag pants or a skirt here
+outfit-studio-empty-combo = Drag a dress or a suit here
+outfit-studio-empty-underwear = Drag underwear here
+outfit-studio-empty-stockings = Drag stockings here
+outfit-studio-empty-shoes = Drag shoes here
+outfit-studio-empty-jewelry = Drag jewelry here
+outfit-studio-empty-accessories = Drag bags, hats or other pieces here
+outfit-studio-empty-own = Drag pieces for { $place } here
+outfit-studio-detach-all-huds-tip = Takes every HUD off at once. The rest of your outfit stays as it is.
+outfit-studio-reattach-huds-tip = Puts the HUDs you took off here back on, each on its own point.
+outfit-studio-always-add-short = Always add
+outfit-studio-settings = Studio settings
+outfit-studio-intro-keys = Keyboard shortcuts
+outfit-studio-no-looks-match = No saved look matches.
+outfit-studio-no-looks-hint = Type a name in the field at the top and press “Save as an outfit”: what you wear now is kept here as a look.
+outfit-studio-category-rules-hint = A rule puts items here by itself, for example every item whose name contains “lipstick”, or everything worn on the hands.
+outfit-studio-category-pick = Pick items in the wardrobe
+outfit-studio-category-pick-msg = Right-click an item, then { $menu } › { $name }.
+outfit-studio-category-no-items-built-in = Nothing here yet. The rules above put items here by themselves.
+outfit-studio-lock-add-tip = 置き換えずにここに追加します。この場所に置いたアイテムは、今あるものの横に追加されます。Shiftを押すと一度だけ置き換えます。
+outfit-studio-lock-add-on-tip = ここは追加中です。この場所に置いたアイテムは今あるものの横に追加され、Shiftで一度だけ置き換えます。クリックすると置き換えに戻ります。
+outfit-studio-set-wear-cards-tip = このアイテムのフォルダにある製品のうち、まだ着ていないものをそれぞれ１つのバージョンずつ、今のアウトフィットの横に着用します。１回の操作なので、一度元に戻すだけですべて取り消せます。サイズを選ぶ必要があるときは、その選択パネルが開きます。
+outfit-studio-set-pick = { $name }のバージョンを選ぶと、それも着用します。
+outfit-studio-unpack-show = 箱とアンパッカーを表示
+outfit-studio-unpack-show-tip-unpacked = 開封済みの商品の箱やアンパッカーも表示します。オフの間、ワードローブは中身の商品がすでにインベントリにある箱やアンパッカーを隠します。まだ開封していないものは常に表示されます。
+outfit-studio-unpack-filter = 箱・アンパッカー
+outfit-studio-unpack-filter-tip = 服が入っていた箱やアンパッカー{ $count }件は、ほかのフィルターには表示されません。右クリックして「This is wearable」を選ぶと、服と一緒に残せます。
+outfit-studio-unpack-wearable-tip = スタジオはこれを服が入っていた箱かアンパッカーと判断し、ワードローブから外しました。これを選ぶと、服と一緒にずっと残します。
+outfit-studio-unpack-wearable-tip-unopened = スタジオはこれをまだ開封していない箱かアンパッカーと判断し、どの商品のカードにも入れていません。これを選ぶと、ほかの服と同じようにずっと扱います。
+outfit-studio-copy-name = 名前をコピー
+outfit-studio-copy-name-done = 名前をコピーしました：{ $name }
+outfit-studio-card-row-body = ボディ
+outfit-studio-card-row-size = サイズ
+outfit-studio-card-row-option = オプション
+outfit-studio-card-row-colour = カラー
+outfit-studio-card-row-chest = 胸
+outfit-studio-card-row-feet = 足
+outfit-studio-card-row-strength = 濃さ
+outfit-studio-card-row-area = 部位
+outfit-studio-card-row-ears = 耳
+outfit-studio-card-row-head = ヘッド
+outfit-studio-card-row-look = 見た目
+outfit-studio-card-row-style = スタイル
+outfit-studio-card-row-number = 番号
+outfit-studio-card-row-version = バージョン
+outfit-studio-card-row-gender = 性別
+outfit-studio-card-row-thighs = 太もも
+outfit-studio-card-row-tone = Tone
+outfit-studio-card-value-none = なし
+outfit-studio-card-value-standard = 標準
+outfit-studio-card-value-missing = ほかの選択と合うバージョンがありません。
+outfit-studio-card-hint = 各行で値を１つ選んでください。すべて１回の変更で着用されます。
+outfit-studio-card-hint-body = { $body }ボディ用のバージョンを一度だけ選んでください。このショップの選択として記憶されます。
+outfit-studio-card-hint-extra = 製品のほかの部分は着用せず、このパーツだけを着用します。
+outfit-studio-card-pick-tip = 選択を１回の変更で着用します。元に戻すを１回押すとすべて元どおりになります。
+outfit-studio-card-wear-tip-missing = 先に各行で値を選んでください。
+outfit-studio-card-copies = { $count }個のコピー
+outfit-studio-card-copies-tip = 同じものを複数持っています。クリックまたは右クリックで、着用するコピーを選べます。
+outfit-studio-card-copy-dated = { $date }のコピー
+outfit-studio-card-copy-plain = コピー{ $number }
+outfit-studio-card-copy-main = { $copy }（いつもの）
+outfit-studio-card-copy-original = オリジナル
+outfit-studio-card-with-it = エクストラ
+outfit-studio-card-extra-tip = { $name }も一緒に着用します。
+outfit-studio-card-huds = ＨＵＤ
+outfit-studio-card-hud-tip = 点灯中はカードと一緒に装着されます。
+outfit-studio-card-variation-tip = 自分のこのコピーをそのまま着用し、着用中のバージョンと入れ替えます。
+outfit-studio-card-choose = 選択…
+outfit-studio-card-wear-only = これだけ着用…
+outfit-studio-card-for-body = あなたのボディ
+outfit-studio-card-wear-no-hud = ＨＵＤなしで着用
+outfit-studio-card-wear-without = { $name }なしで着用
+outfit-studio-card-not-one = １つの製品ではない
+outfit-studio-card-not-one-msg = { $name }：各パーツが再び個別のカードになりました。
+outfit-studio-age-short-moment = < 1 min
+outfit-studio-age-now = たった今
+outfit-studio-redo = Redo
+outfit-studio-history-back-to = Back to “{ $name }”
+outfit-studio-history-forward-to = Forward to “{ $name }”
+outfit-studio-history-msg-back = Back to “{ $name }”.
+outfit-studio-history-msg-forward = Forward to “{ $name }”.
+outfit-studio-history-now = Now
+outfit-studio-history-put-on = Put on { $names }
+outfit-studio-history-took-off = Took off { $names }
+outfit-studio-history-wore = You wore { $names }
+outfit-studio-history-gone = Pieces no longer in your inventory
+outfit-studio-history-when = { $age } · { $date }, { $time }
+outfit-studio-history-row-tip = Click to wear this again. Right-click for more.
+outfit-studio-history-piece-tip = Drag it onto your look to add it. Right-click for more.
+outfit-studio-history-wear = Wear this
+outfit-studio-history-add = Add these pieces
+outfit-studio-history-add-tip = Puts them on beside what you wear. Nothing comes off.
+outfit-studio-history-add-none = Nothing to add: you already wear it, or it would take something off.
+outfit-studio-history-add-one = Add { $name }
+outfit-studio-history-msg-added = Added { $names }. Nothing came off.
+outfit-studio-history-remove = Remove from history
+outfit-studio-history-clear = Clear history…
+outfit-studio-history-clear-tip = Clear the history
+outfit-studio-history-clear-title = Clear the history?
+outfit-studio-history-clear-body = Every row goes. You keep on what you wear, and Undo still takes back your last change.
+outfit-studio-history-clear-do = Clear history
+outfit-studio-history-msg-cleared = The history is empty now.
+outfit-studio-side-larger = Open bigger, over your look
+outfit-studio-side-smaller = Back to its small size
+outfit-studio-side-is-large = Open in the large view.
+outfit-studio-side-back = Back to your look
+outfit-studio-set-empty = Put a piece on, or rest the pointer on one in your look: the other pieces of its set show here.
+outfit-studio-msg-off-along = { $what ->
+    [alpha] Off: { $names }, with the alpha.
+    [hud] Off: { $names }, with the HUD.
+   *[both] Off: { $names }, with the alpha and the HUD.
+}
+outfit-studio-drop-along = { $what ->
+    [alpha] The old alpha comes off too
+    [hud] The old HUD comes off too
+   *[both] The old alpha and HUD come off too
+}
+outfit-studio-icons = Extra icons
+outfit-studio-icons-tip = An item without a picture shows the icon of a word in its name. The last word counts: “Dress Shoes” are shoes. An icon never changes an item's place or category.
+outfit-studio-icons-on-pictures = Also on cards with a picture
+outfit-studio-icons-on-pictures-tip = Shows the icon small, in a corner of the picture.
+outfit-studio-icons-add = Add icon
+outfit-studio-icons-reset = Reset
+outfit-studio-icons-reset-tip = Brings back the icons the Studio came with.
+outfit-studio-icons-reset-ask = Bring back the icons the Studio came with? The icons and words you added are deleted.
+outfit-studio-icons-reset-do = Reset the icons
+outfit-studio-icons-line-tip = Click to change the words or the icon, or to delete it.
+outfit-studio-icons-new = New icon
+outfit-studio-icons-words = Words
+outfit-studio-icons-words-hint = Words of item names, with commas between them: kimono, kimonos
+outfit-studio-icons-words-empty = Type at least one word.
+outfit-studio-icons-pick = Icon
+outfit-studio-icons-search = Search icons
+outfit-studio-icons-none = No icon has this name.
+outfit-studio-icons-save = Save
+outfit-studio-icons-delete = Delete
+outfit-studio-icon-top = Top
+outfit-studio-icon-shirt = Shirt
+outfit-studio-icon-vest = Vest
+outfit-studio-icon-bra = Bra
+outfit-studio-icon-jacket = Jacket
+outfit-studio-icon-shorts = Shorts
+outfit-studio-icon-skirt = Skirt
+outfit-studio-icon-pants = Pants
+outfit-studio-icon-dress = Dress
+outfit-studio-icon-suit = Suit
+outfit-studio-icon-bodysuit = Bodysuit
+outfit-studio-icon-panties = Panties
+outfit-studio-icon-stockings = Stockings
+outfit-studio-icon-socks = Socks
+outfit-studio-icon-shoes = Shoes
+outfit-studio-icon-boots = Boots
+outfit-studio-icon-heels = Heels
+outfit-studio-icon-gloves = Gloves
+outfit-studio-icon-hat = Hat
+outfit-studio-icon-glasses = Glasses
+outfit-studio-icon-bag = Bag
+outfit-studio-icon-belt = Belt
+outfit-studio-icon-necklace = Necklace
+outfit-studio-icon-hair = Hair
+outfit-studio-icon-earrings = Earrings
+outfit-studio-icon-ring = Ring
+outfit-studio-icon-wings = Wings
+outfit-studio-icon-tail = Tail
+outfit-studio-icon-ears = Ears
+outfit-studio-hidden-list = Hidden folders and cards ({ $count })…
+outfit-studio-hidden-list-title = Hidden folders and cards
+outfit-studio-hidden-list-intro = The wardrobe leaves these out. What you wear still shows on your look, and your inventory keeps everything as it is.
+outfit-studio-hidden-list-cards = Cards
+outfit-studio-hidden-list-folders = Folders, with everything in them
+outfit-studio-hidden-list-empty = Nothing is hidden. Right-click a card in the Studio to hide it alone, or to hide the whole folder it is in. You can hide a folder from your inventory too.
+outfit-studio-hidden-list-msg-all-shown = Everything you had hidden shows in the Studio again.
+outfit-studio-hidden-whole-folder = Hide the whole folder “{ $folder }”
+outfit-studio-hidden-whole-folder-tip = Everything in this folder and its subfolders leaves the wardrobe, not only this card.
+outfit-studio-hidden-card-hide = Hide this card
+outfit-studio-hidden-card-hide-tip = Only this card leaves the wardrobe, with all its versions. The rest of its folder stays. While you wear it, it still shows on your look.
+outfit-studio-hidden-card-show = Show this card again
+outfit-studio-hidden-card-msg-hidden = “{ $name }” is hidden from the wardrobe. Bring it back from the Studio's settings, under Hidden folders and cards.
+outfit-studio-hidden-card-msg-shown = “{ $name }” shows in the wardrobe again.
+outfit-studio-hidden-card-missing = Missing item
+outfit-studio-hidden-card-pieces = { $count ->
+    [one] { $count } item
+   *[other] { $count } items
+    }
+outfit-studio-badge-demo = DEMO
+outfit-studio-hide-demos = Hide demos
+outfit-studio-hide-demos-tip = Leaves the demos out of the wardrobe. A card that also holds a version that is not a demo stays. A demo you wear still shows on your look.
+outfit-studio-category-show-empty = Show empty ({ $count })
+outfit-studio-category-hide-empty = Hide empty
+outfit-studio-mine-title = My versions
+outfit-studio-mine-original-tip = Wears the original in place of your version
+outfit-studio-mine-make = Make my own version
+outfit-studio-mine-make-tip = Makes a copy you can give its own colors, next to the original
+outfit-studio-mine-make-body = You get a copy of { $name }, and it goes on together with its HUD. The colors you pick there stay on this copy, the original keeps its own.
+outfit-studio-mine-make-body-plain = You get a copy of { $name }, and it goes on in its place. What you change stays on this copy, the original keeps its look.
+outfit-studio-mine-make-do = Make it
+outfit-studio-mine-which = Which one do you want to copy?
+outfit-studio-mine-name = Name
+outfit-studio-mine-name-hint = For example Blue
+outfit-studio-mine-name-taken = You already have a version with this name.
+outfit-studio-mine-this = Version “{ $name }”
+outfit-studio-mine-rename = Rename
+outfit-studio-mine-rename-title = Rename this version
+outfit-studio-mine-color = Color
+outfit-studio-mine-color-none = No color
+outfit-studio-mine-color-black = Black
+outfit-studio-mine-color-gray = Gray
+outfit-studio-mine-color-white = White
+outfit-studio-mine-color-brown = Brown
+outfit-studio-mine-color-red = Red
+outfit-studio-mine-color-orange = Orange
+outfit-studio-mine-color-yellow = Yellow
+outfit-studio-mine-color-green = Green
+outfit-studio-mine-color-blue = Blue
+outfit-studio-mine-color-purple = Purple
+outfit-studio-mine-color-pink = Pink
+outfit-studio-mine-own-card = Show as its own card
+outfit-studio-mine-delete = Delete
+outfit-studio-mine-delete-title = Delete this version?
+outfit-studio-mine-delete-ask = “{ $name }” goes to the Trash, with { $items }. The original stays.
+outfit-studio-mine-delete-worn = You are wearing it: it comes off first.
+outfit-studio-mine-delete-do = Move to Trash
+outfit-studio-mine-made = Pick the colors in the HUD. They are saved when you take it off.
+outfit-studio-mine-made-plain = You are wearing your new version “{ $name }”. What you change is saved when you take it off.
+outfit-studio-mine-why-nothing = There is nothing here to copy
+outfit-studio-mine-why-kind = Only clothes, hair, shoes and accessories can have versions
+outfit-studio-mine-why-no-copy = This piece cannot be copied
+outfit-studio-mine-why-loading = Your inventory is still loading
+outfit-studio-mine-why-folder = This folder cannot be changed
+outfit-studio-mine-refused = the server did not accept it
+outfit-studio-mine-wait = One moment, your last version is still being changed.
+outfit-studio-mine-failed = That did not work: { $reason }
+outfit-studio-mine-making = Making your version “{ $name }”…
+outfit-studio-mine-timeout = That took too long. Check your inventory, then try again.
+outfit-studio-mine-renamed = This version is now called “{ $name }”.
+outfit-studio-mine-deleted = “{ $name }” is in the Trash.
+outfit-studio-tools = ツール
+outfit-studio-tools-alpha = アルファを描く…
+outfit-studio-tools-alpha-tip = アルファレイヤーで隠す部分をアバターに直接描きます
+outfit-studio-card-alpha = これ用のアルファを作成…
+outfit-studio-card-alpha-tip = はみ出した肌を塗って消します。アルファはこのカードと一緒に着脱されます。
+outfit-studio-card-alpha-wears-tip = 先に着用し、はみ出した肌を塗って消します。アルファはこのカードと一緒に着脱されます。
+outfit-studio-card-alpha-grouping-tip = 先に設定で「{ $setting }」をオンにしてください。アルファはカードと一緒に着脱されます。
+outfit-studio-paint-title = アルファを描く
+outfit-studio-paint-for = { $name } 用
+outfit-studio-paint-alone = どのカードにも属さないアルファ
+outfit-studio-paint-waiting = 肌を読み込んでいます…
+outfit-studio-paint-no-body = 着用中のボディには、アルファレイヤーで隠せる肌がありません。
+outfit-studio-paint-missed = そこには塗れる肌がありません。下の肌に届くように服を外して表示してください。
+outfit-studio-paint-brush = ブラシ
+outfit-studio-paint-eraser = 消しゴム
+outfit-studio-paint-size = サイズ
+outfit-studio-paint-soft = ぼかし
+outfit-studio-paint-both-sides = 体の左右両方
+outfit-studio-paint-both-sides-tip = 左右の腕・手・足は同じ肌を共有しているため、必ず一緒に変わります。
+outfit-studio-paint-shown = 塗った部分の表示
+outfit-studio-paint-shown-gone = 隠す
+outfit-studio-paint-shown-red = 赤
+outfit-studio-paint-clothes = 表示する服
+outfit-studio-paint-clothes-all = すべて
+outfit-studio-paint-clothes-piece = これだけ
+outfit-studio-paint-clothes-none = なし
+outfit-studio-paint-whole = 着用中のアルファなしで全身を表示
+outfit-studio-paint-part-all = 全身
+outfit-studio-paint-part-head = 頭
+outfit-studio-paint-part-upper = 上半身
+outfit-studio-paint-part-lower = 脚
+outfit-studio-paint-clear = 消去
+outfit-studio-paint-camera-tip = Alt を押しながら体の上をドラッグでカメラが周りを回り、ホイールでズームします。
+outfit-studio-paint-name = 名前
+outfit-studio-paint-name-for = { $name } - my alpha
+outfit-studio-paint-name-alone = My alpha
+outfit-studio-paint-wear = 保存したら着用する
+outfit-studio-paint-save = 保存
+outfit-studio-paint-save-free = 保存（支払いなし）
+outfit-studio-paint-save-for = L$ { $cost } で保存
+outfit-studio-paint-nothing = 先に何か塗ってください。
+outfit-studio-paint-name-first = 先に名前を付けてください。
+outfit-studio-paint-no-price = テクスチャの料金がまだ分かりません。
+outfit-studio-paint-no-money = 残高が足りません。
+outfit-studio-paint-price = { $count ->
+   *[other] 体の { $count } か所を塗りました：テクスチャ 1 枚につき L$ { $price }。
+    }
+outfit-studio-paint-picture = 画像を保存
+outfit-studio-paint-picture-tip = アルファを PNG 画像としてパソコンに保存します。送信や支払いはありません。
+outfit-studio-paint-picture-failed = そのフォルダーに画像を書き込めませんでした。
+outfit-studio-paint-leave = アルファはまだ保存されていません。
+outfit-studio-paint-stay = 描き続ける
+outfit-studio-paint-discard = 破棄
+outfit-studio-paint-saving = テクスチャを保存中 { $part }/{ $count }…
+outfit-studio-paint-saving-layer = アルファレイヤーを作成中…
+outfit-studio-paint-saved = { $name } をインベントリに保存しました。
+outfit-studio-paint-failed = 保存できませんでした：{ $error }
+outfit-studio-paint-unknown = テクスチャが届いたか Second Life から返答がありません。もう一度保存する前に Textures フォルダを確認してください。
+outfit-studio-paint-price-changed = テクスチャ1枚の価格は L$ { $cost } になりました。よければもう一度保存を押してください。
+outfit-studio-paint-no-layer = Second Life がレイヤーを時間内に作成しませんでした。もう一度保存してください。テクスチャは支払い済みです。
+outfit-studio-paint-editor-open = 先に外見の編集を閉じてから、アルファを描いてください。
+outfit-studio-paint-finish-first = 先にアルファを保存するかキャンセルしてから、エディターを開いてください。
+outfit-studio-paint-back = 接続が切れる前の描画を復元しました。
+
 # Physics wearable editor (LLPanelEditWearable, panel_edit_physics.xml)
 physics-title = 物理効果を編集
 physics-help = 動いたときの胸、お腹、お尻の弾みや揺れを設定し、アバターで確認してから、物理効果のレイヤーをインベントリに保存します。

@@ -138,6 +138,7 @@ pub mod object_actions;
 pub mod object_stage;
 pub mod omnifilter;
 pub mod options;
+pub mod outfit_studio;
 pub mod owned_land;
 pub mod panorama;
 pub mod parcel_icons;
@@ -224,6 +225,8 @@ pub struct Panels {
     pub group_titles: bool,
     /// The Favorite Wearables window (`ui/appearance/wearable_favorites.rs`).
     pub wearable_favorites: bool,
+    /// The Outfit Studio window (`ui/outfit_studio.rs`).
+    pub outfit_studio: bool,
     /// The photo window (Firestorm's snapshot floater).
     pub snapshot: bool,
     /// The photo window is in its 360° format (`SnapshotUi::pano`, which the
@@ -362,6 +365,7 @@ impl Panels {
             sim_console: false,
             group_titles: false,
             wearable_favorites: false,
+            outfit_studio: false,
             snapshot: false,
             snapshot_pano: false,
             world_look: false,

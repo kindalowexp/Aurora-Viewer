@@ -111,7 +111,8 @@ impl App {
             !(renderer.send_texture_again(slot)
                 || self.media.texture_lost(slot)
                 || self.director_card_lost(slot)
-                || self.local_texture_lost(slot))
+                || self.local_texture_lost(slot)
+                || self.alpha_paint_texture_lost(slot))
         });
         log::info!(
             "textures: {} sent again after video memory refused their staging buffer, {} no longer held{}",

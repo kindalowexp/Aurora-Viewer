@@ -399,6 +399,14 @@ by `scripts/generate-inventory-icons.py`). They are tinted like the other
 clothing (`rose`). Zakka dedicated them to the public domain under
 CC0 1.0 (NOTICE.md, Bundled assets).
 
+**Exception: the Outfit Studio's clothing icons.** The Studio shows a piece without a picture by a word of its name
+("Extra icons" in its Categories tab), and Tabler has no bra, skirt, dress,
+suit, boot, necklace or tail. The `studio-*.svg` files of
+`crates/aurora-viewer/assets/icons/tabler/outline/` are hand-drawn for it in
+the Tabler outline style (24 × 24, stroke 2, round caps and joins). A kind of
+clothing Tabler has takes Tabler's icon, and they stand for kinds of clothing
+only, in the Studio only.
+
 **System folder icons are Tabler combined, not drawn.** Each system folder
 (Textures, Sounds… Settings, Materials) is Tabler's `folder-filled` /
 `folder-open-filled` with its category's Tabler symbol cut out of the

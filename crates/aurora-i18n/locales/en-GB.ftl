@@ -10,6 +10,28 @@
 
 language-name = English (UK)
 
+# Outfit Studio (app/outfit_studio.rs)
+
+outfit-studio-help = Drag an item or a saved look onto your look, or click it: it goes on at once and only its place changes, so your avatar is the preview. Shift keeps what the place holds. Drag something from the board back to the wardrobe to take it off. Places, categories, favourites, pictures you take here and the history are kept on this computer only.
+outfit-studio-sort-favorites = Favourites first
+outfit-studio-favorites = Favourites
+outfit-studio-favorite = Favourite
+outfit-studio-shuffle-tip = Puts on a new mix from your wardrobe: hair, clothes and shoes. With Favourites or a category picked in the wardrobe, only from those. Locked places stay.
+outfit-studio-wear-all-tip = Wears every selected item at once, each on its own place: a place that holds one thing is swapped, jewellery and accessories are added, everything else stays.
+outfit-studio-select-favorite-tip = Mark the selected items as favourites, or unmark them when they all are
+outfit-studio-place-jewelry = Jewellery
+outfit-studio-cat-jewelry = Jewellery
+outfit-studio-spotlight-favorite-add = Mark it as a favourite
+outfit-studio-spotlight-favorite-remove = Unmark it as a favourite
+outfit-studio-empty-jewelry = Drag jewellery here
+outfit-studio-card-row-colour = Colour
+outfit-studio-mine-make-tip = Makes a copy you can give its own colours, next to the original
+outfit-studio-mine-make-body = You get a copy of { $name }, and it goes on together with its HUD. The colours you pick there stay on this copy, the original keeps its own.
+outfit-studio-mine-color = Colour
+outfit-studio-mine-color-none = No colour
+outfit-studio-mine-color-gray = Grey
+outfit-studio-mine-made = Pick the colours in the HUD. They are saved when you take it off.
+
 anim-couple-face-tip = Stand Person B half a metre in front of you, facing you.
 
 joystick-enable-gamepad-hint = Use a recognised controller for avatar movement and camera control.

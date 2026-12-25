@@ -596,6 +596,7 @@ const SPELLINGS: &[(&str, &str)] = &[
     ("greyed", "grayed"),
     ("initialise", "initialize"),
     ("initialising", "initializing"),
+    ("jewellery", "jewelry"),
     ("kilometres", "kilometers"),
     ("licence", "license"),
     ("licences", "licenses"),

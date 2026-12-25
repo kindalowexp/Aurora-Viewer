@@ -401,6 +401,15 @@ impl Scene {
         })
     }
 
+    /// The texture a draw record shows (`app::alpha_paint`). A scan like
+    /// [`Self::record_object`], for a pointer that paints.
+    pub fn record_texture(&self, record: u32) -> Option<Uuid> {
+        self.gpu
+            .iter()
+            .find_map(|g| g.faces.iter().find(|f| f.record == record))
+            .map(|draw| draw.tex_id)
+    }
+
     /// The face of the object (texture entry index) a draw belongs to.
     fn draw_face(&self, g: &ObjGpu, draw: &FaceDraw) -> Option<usize> {
         g.geom.and_then(|key| self.geom_ready(&key)).and_then(|geom| {

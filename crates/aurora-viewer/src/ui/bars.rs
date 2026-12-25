@@ -1208,6 +1208,17 @@ fn main_menus(ui: &mut egui::Ui, p: &Palette, panels: &mut Panels, st: &StatusIn
                 &mut panels.wearable_favorites,
             )
         });
+        // Aurora's own: Avatar › Outfit Studio, after Favorite Wearables
+        menu::identified(ui, "outfit-studio-title", |ui| {
+            flip_window(
+                ui,
+                p,
+                "stack-2-filled",
+                aurora_i18n::tr!("outfit-studio-title"),
+                super::outfit_studio::WINDOW,
+                &mut panels.outfit_studio,
+            )
+        });
         if menu::command(ui, p, "currency-menu").toolbar_command("buy_currency") {
             *action = BarAction::BuyCurrency;
         }

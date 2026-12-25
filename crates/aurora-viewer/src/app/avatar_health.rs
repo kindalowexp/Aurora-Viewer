@@ -99,8 +99,12 @@ impl App {
         // returns before anything when RLVa keeps the avatar seated
         // (RlvActions::canStand): no forced stand, no customise mode.
         let held = self.world.agent.is_sitting() && self.world.rlva.has("unsit");
-        let editing =
-            (self.shape_ui.open || self.wearable_ui.open) && !self.world.agent_id.is_nil() && self.settings.customize_animation && !held;
+        // (an alpha is drawn on a still body; a seated one keeps its seat)
+        let drawing = self.alpha_painting() && !self.world.agent.is_sitting();
+        let editing = (self.shape_ui.open || self.wearable_ui.open || drawing)
+            && !self.world.agent_id.is_nil()
+            && self.settings.customize_animation
+            && !held;
         if editing && !self.avatar_health.customizing {
             // changeCameraToCustomizeAvatar: "force stand up" first
             // (LLAgent::standUp, AGENT_CONTROL_STAND_UP)
@@ -133,6 +137,11 @@ impl App {
                 _ => {}
             }
         }
+    }
+
+    /// The customise animation has our avatar face the other way.
+    pub(super) fn avatar_turned(&self) -> bool {
+        self.avatar_health.turned
     }
 
     /// Whether the shape editor finds our avatar turned around: the

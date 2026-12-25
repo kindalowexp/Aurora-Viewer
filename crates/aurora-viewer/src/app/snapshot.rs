@@ -88,6 +88,9 @@ pub(super) enum Purpose {
     Portrait {
         preview: bool,
     },
+    /// The picture of a worn item, taken in the Outfit Studio
+    /// (`app::outfit_studio`): kept on this computer.
+    StudioItem(Uuid),
 }
 
 impl Purpose {
@@ -101,7 +104,7 @@ impl Purpose {
             Purpose::Inventory(_) => Kind::Inventory,
             Purpose::Profile => Kind::Profile,
             Purpose::Postcard => Kind::Postcard,
-            Purpose::Outfit(_) => Kind::Outfit,
+            Purpose::Outfit(_) | Purpose::StudioItem(_) => Kind::Outfit,
             Purpose::Portrait { preview: false } => Kind::Portrait,
             Purpose::Portrait { preview: true } => Kind::PortraitPreview,
         }
@@ -115,7 +118,7 @@ impl Purpose {
     /// An outfit's picture: square, never the interface, the HUDs or the
     /// photo quality.
     fn outfit(&self) -> bool {
-        matches!(self, Purpose::Outfit(_) | Purpose::Portrait { .. })
+        matches!(self, Purpose::Outfit(_) | Purpose::Portrait { .. } | Purpose::StudioItem(_))
     }
 }
 
@@ -1430,6 +1433,7 @@ impl App {
                 self.prepare_inventory_photo(request, job.size.0, job.size.1, job.pixels);
             }
             Purpose::Portrait { preview } => self.outfit_portrait_drawn(preview, job.size, job.pixels, job.cutout),
+            Purpose::StudioItem(item) => self.studio_photo_drawn(item, job.size, job.pixels),
         }
     }
 
@@ -2476,7 +2480,7 @@ impl App {
                 self.snapshots.reel.done(None, None);
                 let text = match e {
                     upload::Error::PriceChanged(Some(cost)) => aurora_i18n::tr!("photo-upload-price-changed", cost = cost).to_owned(),
-                    upload::Error::Unknown | upload::Error::Uncertain(_) | upload::Error::Verification => {
+                    upload::Error::Unknown | upload::Error::Uncertain(_) | upload::Error::Verification(_) => {
                         aurora_i18n::tr!("photo-upload-unknown").to_owned()
                     }
                     upload::Error::Rejected | upload::Error::Refused(_) => aurora_i18n::tr!("photo-upload-refused").to_owned(),

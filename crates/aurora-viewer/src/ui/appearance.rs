@@ -110,6 +110,8 @@ pub struct AppearanceUi {
     /// section (`temporary_attachments`).
     temporary_seen: usize,
     pub save_as: Option<String>,
+    /// The Outfit Studio button was clicked: the app opens its window.
+    pub open_studio: bool,
     /// The folder of My Outfits Save as puts the new outfit in.
     save_in: Option<Uuid>,
     select_name: bool,
@@ -1905,7 +1907,7 @@ pub fn show(
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 // locate and edit outfit while browsing outfits, edit shape when one is worn
-                let buttons = if st.editing { 0.0 } else { 2.0 } + if shape.is_some() { 1.0 } else { 0.0 };
+                let buttons = if st.editing { 0.0 } else { 3.0 } + if shape.is_some() { 1.0 } else { 0.0 };
                 let spacing = ui.spacing().item_spacing.x;
                 let name_width = (ui.available_width() - 30.0 - buttons * (28.0 + spacing) - spacing).max(100.0);
                 icon(ui, "shirt-filled", 30.0, p.muted);
@@ -1928,6 +1930,9 @@ pub fn show(
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if !st.editing && icon_button(ui, p, "edit-filled", aurora_i18n::tr!("ui-appearance-edit-this-outfit")).clicked() {
                         st.editing = true;
+                    }
+                    if !st.editing && icon_button(ui, p, "stack-2-filled", aurora_i18n::tr!("outfit-studio-open")).clicked() {
+                        st.open_studio = true;
                     }
                     if let Some(shape) = shape
                         && icon_button(ui, p, "man-filled", aurora_i18n::tr!("shape-edit-worn")).clicked()

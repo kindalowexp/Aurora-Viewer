@@ -304,6 +304,10 @@ pub enum View {
 /// wears: it takes no place among the avatars drawn in full (the scene's
 /// avatar limit), so it casts nothing either.
 pub fn object_view(world: &crate::world::World, index: usize) -> View {
+    // (what we wear, set aside while an alpha is drawn on the body)
+    if crate::alpha_paint::aside::is_aside(world, index) {
+        return View::Gone;
+    }
     let drawn = |on: bool| if on { View::Drawn } else { View::Gone };
     if world.avatar_studio {
         let Some((root_index, root)) = root_including_huds(world, index, true) else {

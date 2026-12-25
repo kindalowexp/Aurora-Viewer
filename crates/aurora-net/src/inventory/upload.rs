@@ -270,8 +270,9 @@ pub enum Error {
     Unknown,
     #[error("upload outcome unknown: {0:?}; check inventory before retrying")]
     Uncertain(Rejection),
+    /// With the asset where the server named it: it is there and paid for.
     #[error("uploaded, but inventory could not be verified; reload inventory")]
-    Verification,
+    Verification(Option<Uuid>),
     #[error("price changed; request a new confirmation")]
     PriceChanged(Option<i32>),
 }
@@ -312,7 +313,7 @@ pub(super) async fn mesh_reply(mut response: reqwest::Response) -> Result<Llsd, 
     parsed.map_err(|_| Error::Response)
 }
 
-pub(super) async fn reread(http: &reqwest::Client, fetch: &str, owner: Uuid, id: Uuid) -> Result<Llsd, Error> {
+pub(super) async fn reread(http: &reqwest::Client, fetch: &str, owner: Uuid, id: Uuid, asset: Uuid) -> Result<Llsd, Error> {
     let response = http
         .post(fetch)
         .header("Content-Type", "application/llsd+xml")
@@ -321,8 +322,8 @@ pub(super) async fn reread(http: &reqwest::Client, fetch: &str, owner: Uuid, id:
         .timeout(Duration::from_secs(60))
         .send()
         .await
-        .map_err(|_| Error::Verification)?;
-    reply(response).await.map_err(|_| Error::Verification)
+        .map_err(|_| Error::Verification(Some(asset)))?;
+    reply(response).await.map_err(|_| Error::Verification(Some(asset)))
 }
 
 /// Rounds of an upload, each with an uploader of its own
@@ -380,7 +381,7 @@ async fn upload_with(
         return Err(Error::Unknown);
     }
     // The re-read preserves the permissions actually granted by the server.
-    let reread = reread(http, fetch, owner, item_id).await?;
+    let reread = reread(http, fetch, owner, item_id, asset).await?;
     let item = super::parse_items_response(&reread)
         .into_iter()
         .find(|item| {
@@ -390,7 +391,7 @@ async fn upload_with(
                 && item.parent == request.folder
                 && item.owner == owner
         })
-        .ok_or(Error::Verification)?;
+        .ok_or(Error::Verification(Some(asset)))?;
     let cost = match &ack["upload_price"] {
         Llsd::Integer(n) if *n >= 0 => *n,
         _ => request.expected_cost,

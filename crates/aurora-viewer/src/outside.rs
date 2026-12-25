@@ -34,7 +34,10 @@
 //! otherwise ([`ask`]), and says at
 //! each pass that it drew there ([`seen`]). [`Outside::reconcile`], before
 //! the next pass, opens what was asked and lets go of the windows nothing
-//! drew in: closed, hidden with the interface, or back inside.
+//! drew in: closed, hidden with the interface, or back inside. A window not
+//! drawn on purpose stays as it is meanwhile: all of them with [`keep`]
+//! (the photo view, the Director, "UI off"), one with [`hold`] (the Outfit
+//! Studio while its photo mode frames an item).
 //!
 //! egui counts the frames and the passes of each viewport apart. What the
 //! interface stamps with them is read across windows (a drop target and
@@ -129,6 +132,10 @@ fn kept_id() -> egui::Id {
     egui::Id::unique("aurora outside kept")
 }
 
+fn held_id() -> egui::Id {
+    egui::Id::unique("aurora outside held")
+}
+
 fn untold_id() -> egui::Id {
     egui::Id::unique("aurora outside untold")
 }
@@ -182,6 +189,36 @@ pub(crate) fn keep(ctx: &egui::Context, p: &Palette, why: Kept) {
             notice(ui, p, &why.text());
         });
     }
+}
+
+/// The window `window` alone is not drawn at this pass, on purpose, while
+/// the others are (`keep` for one window: the Outfit Studio while its photo
+/// mode frames an item in the viewer's window). Outside, it stays as it
+/// is, with the picture it has under the notice that says why, instead of
+/// being let go and opening inside again when it is drawn next
+/// (`reconcile`); its cross still closes it. Inside, it is simply not
+/// drawn. The notice is drawn as `keep` draws it: once, and again when the
+/// system resizes or uncovers the window.
+pub(crate) fn hold(ctx: &egui::Context, p: &Palette, window: egui::Id, why: Kept) {
+    let untold = ctx.data_mut(|d| {
+        d.get_temp_mut_or_default::<Vec<egui::Id>>(held_id()).push(window);
+        let untold = d.get_temp_mut_or_default::<Vec<egui::Id>>(untold_id());
+        let before = untold.len();
+        untold.retain(|named| *named != window);
+        untold.len() != before
+    });
+    if untold {
+        ctx.show_viewport_immediate(viewport(window), egui::ViewportBuilder::default(), |ui, _| {
+            ui.ctx().data_mut(|d| d.insert_temp(notice_id(), true));
+            notice(ui, p, &why.text());
+        });
+    }
+}
+
+/// The windows held at this pass (`hold`).
+#[cfg(test)]
+pub(crate) fn held_now(ctx: &egui::Context) -> Vec<egui::Id> {
+    ctx.data(|d| d.get_temp(held_id())).unwrap_or_default()
 }
 
 /// The notice of a window left as it is (`keep`), alone in its pass: a
@@ -613,12 +650,13 @@ fn let_go(left: bool, close_asked: impl FnOnce() -> bool) -> Gone {
 }
 
 /// Whether a window of the interface nothing drew in at the last pass is
-/// left as it is, the interface's windows not being drawn at all there
-/// (`kept`): not one that the pass before, without them too
-/// (`kept_before`), drew in (`drawn_before`). Phototools closed over the
-/// photo view goes as any window nothing draws in.
-fn left_as_it_is(kept: bool, drawn_before: bool, kept_before: bool) -> bool {
-    kept && !(drawn_before && kept_before)
+/// left as it is: its own code held it there (`held`, `hold`), or the
+/// interface's windows were not drawn at all (`kept`), and it is not one
+/// that the pass before, without them too (`kept_before`), drew in
+/// (`drawn_before`). Phototools closed over the photo view goes as any
+/// window nothing draws in.
+fn left_as_it_is(held: bool, kept: bool, drawn_before: bool, kept_before: bool) -> bool {
+    held || kept && !(drawn_before && kept_before)
 }
 
 /// Whether a window left as it is has its notice to draw: none yet at its
@@ -1208,13 +1246,14 @@ impl Outside {
         placements: &mut OutsidePlacements,
         attributes: impl Fn(&Ask, Option<Was>, Option<&SavedWindowPlacement>) -> WindowAttributes,
     ) -> Option<egui::Event> {
-        let (asks, seen, raises, sizes, kept) = ctx.data_mut(|d| {
+        let (asks, seen, raises, sizes, kept, held) = ctx.data_mut(|d| {
             (
                 d.remove_temp::<Vec<Ask>>(asks_id()).unwrap_or_default(),
                 d.remove_temp::<Vec<egui::Id>>(seen_id()).unwrap_or_default(),
                 d.remove_temp::<Vec<egui::Id>>(raises_id()).unwrap_or_default(),
                 d.remove_temp::<Vec<Resize>>(sizes_id()).unwrap_or_default(),
                 d.remove_temp::<bool>(kept_id()).unwrap_or(false),
+                d.remove_temp::<Vec<egui::Id>>(held_id()).unwrap_or_default(),
             )
         });
         if display_recovery {
@@ -1296,12 +1335,9 @@ impl Outside {
         let kept_before = std::mem::replace(&mut self.kept, kept);
         // (closed by their cross while left as they are: the close still
         // waits for their code, which runs when the windows are drawn again)
-        if kept {
-            for window in &self.closed {
-                crate::ui::widgets::keep_close_asked(ctx, *window);
-            }
-        } else {
-            self.closed.clear();
+        self.closed.retain(|window| kept || held.contains(window));
+        for window in &self.closed {
+            crate::ui::widgets::keep_close_asked(ctx, *window);
         }
         for id in gone {
             let drawn_before = self.shared.borrow().windows.get(&id).is_some_and(|native| native.drawn);
@@ -1310,7 +1346,7 @@ impl Outside {
             // to the viewer. Its cross closes it at once; its code, which
             // alone says the window is closed, hears of it when it runs
             // again
-            let left = left_as_it_is(kept, drawn_before, kept_before);
+            let left = left_as_it_is(held.contains(&id.0), kept, drawn_before, kept_before);
             if let Gone::Close { by_user } = let_go(left, || crate::ui::widgets::keep_close_asked(ctx, id.0)) {
                 self.close(renderer, ctx, id);
                 if by_user {
@@ -1951,14 +1987,47 @@ mod tests {
     #[test]
     fn a_window_closed_where_the_windows_are_not_drawn_is_not_left() {
         // the windows are not drawn any more (the photo view opens): left
-        assert!(left_as_it_is(true, true, false));
+        assert!(left_as_it_is(false, true, true, false));
         // and at the passes that follow
-        assert!(left_as_it_is(true, false, true));
+        assert!(left_as_it_is(false, true, false, true));
         // one that was drawn in there (Phototools), closed: it goes
-        assert!(!left_as_it_is(true, true, true));
+        assert!(!left_as_it_is(false, true, true, true));
         // the windows are drawn: one nothing draws in goes
-        assert!(!left_as_it_is(false, true, false));
-        assert!(!left_as_it_is(false, false, true));
+        assert!(!left_as_it_is(false, false, true, false));
+        assert!(!left_as_it_is(false, false, false, true));
+    }
+
+    #[test]
+    fn a_window_its_code_holds_stays_while_the_others_are_drawn() {
+        // the Outfit Studio's photo mode starts: drawn before, held now
+        assert!(left_as_it_is(true, false, true, false));
+        // and at the passes that follow, until it is drawn again
+        assert!(left_as_it_is(true, false, false, false));
+        // held under the photo view too
+        assert!(left_as_it_is(true, true, true, true));
+    }
+
+    #[test]
+    fn a_held_window_is_named_and_told_once() {
+        let ctx = egui::Context::default();
+        let p = crate::theme::Theme::default().palette();
+        let (studio, other) = (egui::Id::unique("studio"), egui::Id::unique("other"));
+        let told = |ctx: &egui::Context| ctx.data_mut(|d| d.remove_temp::<bool>(notice_id())).unwrap_or(false);
+        crate::ui::login::test_output(ctx.run_ui(Default::default(), |ui| {
+            let ctx = ui.ctx();
+            // inside the viewer's window (not named untold): no notice
+            hold(ctx, &p, studio, Kept::Photo);
+            assert!(!told(ctx));
+            assert_eq!(held_now(ctx), vec![studio]);
+            ctx.data_mut(|d| d.insert_temp(untold_id(), vec![studio, other]));
+            hold(ctx, &p, studio, Kept::Photo);
+            assert!(told(ctx), "outside, its notice is drawn over its picture");
+            // told once, and only its own: a `keep` of the same pass does
+            // not tell it again
+            hold(ctx, &p, studio, Kept::Photo);
+            assert!(!told(ctx));
+            assert_eq!(ctx.data(|d| d.get_temp::<Vec<egui::Id>>(untold_id())), Some(vec![other]));
+        }));
     }
 
     #[test]

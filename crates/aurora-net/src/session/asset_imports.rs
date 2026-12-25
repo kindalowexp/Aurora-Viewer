@@ -867,7 +867,7 @@ impl Session<'_> {
                     cost: pending.upload.expected_cost,
                 })
             } else {
-                Err(Error::Verification)
+                Err(Error::Verification((item.asset_id == asset).then_some(asset)))
             };
             emit(
                 self.sh,
@@ -929,7 +929,7 @@ impl Session<'_> {
                     || saved.asset_type != 57
                     || saved.asset_id.is_nil()
                 {
-                    return Err(Error::Verification);
+                    return Err(Error::Verification(None));
                 }
                 Ok(Receipt { item: saved, cost: 0 })
             }

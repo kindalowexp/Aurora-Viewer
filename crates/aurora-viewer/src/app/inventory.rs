@@ -1037,6 +1037,13 @@ impl App {
             InvAction::Thumbnail { request, item, input } => self.inventory_image_action(request, item, input),
             InvAction::TeleportLandmark(_) => {}
             InvAction::Gesture(action) => self.gesture_action(action),
+            InvAction::OutfitStudioHidden { folders, hidden } => {
+                self.world.outfit_studio.edit(|d| {
+                    for folder in folders {
+                        d.set_folder_hidden(folder, hidden);
+                    }
+                });
+            }
         }
     }
 

@@ -1795,7 +1795,7 @@ impl Imports {
                 }
                 // A price change stops the batch: the user confirms the new price.
                 let price_changed = matches!(error, Error::PriceChanged(_));
-                let unsure = matches!(error, Error::Unknown | Error::Uncertain(_) | Error::Verification);
+                let unsure = matches!(error, Error::Unknown | Error::Uncertain(_) | Error::Verification(_));
                 let reason = ui::error(error);
                 if unsure {
                     let rows = self.rows_of(&step);

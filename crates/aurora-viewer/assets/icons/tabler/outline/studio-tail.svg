@@ -1,0 +1,17 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon aurora-studio-tail"
+>
+  <!-- Aurora-drawn (not a Tabler icon): a fluffy tail, for the Outfit Studio -->
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 20c4 0 6 -2 6 -5c0 -4 -2 -5 0 -8.5c1.5 -2.5 4.5 -3.5 8 -3.5c-.8 1.8 -.2 2.8 1.2 4.5c2.3 2.8 3.3 6 1.3 9c-2.5 4 -9 5.5 -16.5 3.5z" />
+  <path d="M9 8l2.5 2l2.2 -2l2.3 2l2.5 -2" />
+</svg>

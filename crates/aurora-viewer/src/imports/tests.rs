@@ -1434,7 +1434,7 @@ fn sound_split_cost_names_snapshots_and_partial_retry_match_the_real_queue() {
     let request = Uuid::new_v4();
     let second = imports.queue.pop_front().expect("second piece");
     imports.current = Some((request, second));
-    imports.uploaded(request, Err(Error::Verification));
+    imports.uploaded(request, Err(Error::Verification(None)));
     assert!(!imports.busy());
     imports.restore_draft(imports.entries[0].id);
     assert_eq!(imports.total(&prices()), Some(20), "acknowledged pieces are not charged again");
@@ -2357,7 +2357,7 @@ fn acknowledged_uploads_leave_local_previews_and_unfinished_drafts_untouched() {
         }),
     );
     let request = begin(&mut imports, failed_id);
-    imports.uploaded(request, Err(Error::Verification));
+    imports.uploaded(request, Err(Error::Verification(None)));
     imports.poll(&ctx, &jobs, &world, &Default::default());
     assert_eq!(
         imports.entries.iter().map(|entry| entry.id).collect::<Vec<_>>(),

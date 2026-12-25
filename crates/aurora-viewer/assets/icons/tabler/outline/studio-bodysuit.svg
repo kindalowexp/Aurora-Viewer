@@ -1,0 +1,16 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon aurora-studio-bodysuit"
+>
+  <!-- Aurora-drawn (not a Tabler icon): a bodysuit, for the Outfit Studio -->
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 3v2a4 4 0 0 0 8 0v-2h2v6l-1.5 4l2.5 3c-3 0 -4.5 2 -5 5h-4c-.5 -3 -2 -5 -5 -5l2.5 -3l-1.5 -4v-6z" />
+</svg>

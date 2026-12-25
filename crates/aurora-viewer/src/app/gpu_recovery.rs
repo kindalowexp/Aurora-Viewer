@@ -383,6 +383,7 @@ impl App {
         // the local images of the imports and the wearable editor
         self.republish_local_imports();
         self.wearable_ui.preview.gpu_reset();
+        self.alpha_paint_gpu_reset();
         // AURORA_DEMO_STREAM's textures arrive decoded, with no data the
         // streamer could load them again from
         if let Some(demo) = &mut self.stream_demo {

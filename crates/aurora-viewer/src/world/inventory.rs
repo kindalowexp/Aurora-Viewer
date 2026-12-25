@@ -46,7 +46,7 @@ pub enum FetchState {
     Failed,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Folder {
     pub info: InvFolder,
     pub children: Vec<Uuid>,

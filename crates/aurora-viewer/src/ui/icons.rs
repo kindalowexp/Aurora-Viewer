@@ -12,7 +12,8 @@
 //! UI icons: Tabler SVGs (MIT, see assets/icons/tabler/LICENSE), rasterized
 //! at startup as white alpha masks so they can be tinted with the skin
 //! palette. Names follow Tabler: `eye-off` is the outline icon, `eye-filled`
-//! the filled one. Legacy Firestorm icon names are mapped onto Tabler ones;
+//! the filled one; the `studio-` ones are Aurora's own drawings of clothes in
+//! the outline style. Legacy Firestorm icon names are mapped onto Tabler ones;
 //! skins can override any icon with a PNG or SVG of the same name.
 
 use std::borrow::Cow;
@@ -54,9 +55,11 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "arrows-split",
     "arrows-vertical",
     "at",
+    "backpack",
     "ban",
     "baseline-density-small",
     "bell-off",
+    "body-scan",
     "border-inner",
     "box",
     "box-model-2",
@@ -66,10 +69,12 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "building-castle",
     "building-store",
     "bulb-off",
+    "butterfly",
     "cake",
     "camera-cog",
     "camera-off",
     "capture-off",
+    "cat",
     "chart-line",
     "check",
     "checks",
@@ -89,6 +94,7 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "code-off",
     "color-filter",
     "color-picker",
+    "copy-off",
     "cpu",
     "credit-card-off",
     "crosshair",
@@ -102,21 +108,26 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "deselect",
     "device-desktop-analytics",
     "device-desktop-off",
+    "device-watch",
     "dimensions",
     "diaper",
     "door-enter",
     "door-exit",
     "dots",
+    "drag-drop",
     "eraser",
     "external-link",
     "eye-closed",
+    "eyeglass",
     "eye-off",
+    "feather",
     "file-export",
     "file-import",
     "focus-2",
     "focus-centered",
     "fingerprint",
     "flip-horizontal",
+    "flower",
     "folder-plus",
     "gavel",
     "gif",
@@ -133,9 +144,11 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "hanger",
     "heart-handshake",
     "heart-rate-monitor",
+    "helmet",
     "history",
     "home-check",
     "ice-skating",
+    "icons",
     "id-off",
     "inbox",
     "indent-decrease",
@@ -160,6 +173,7 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "logout",
     "map",
     "map-2",
+    "masks-theater",
     "math-not",
     "maximize",
     "message-circle-plus",
@@ -214,6 +228,7 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "share",
     "shield-off",
     "shovel",
+    "shirt",
     "shirt-sport",
     "shoe",
     "slash",
@@ -232,11 +247,15 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "stopwatch",
     "stretching",
     "sun-moon",
+    "sunglasses",
 
     "swimming",
+    "sword",
     "terminal-2",
     "text-size",
+    "tie",
     "timeline",
+    "tools",
     "tree",
     "typography",
     "unlink",
@@ -270,6 +289,33 @@ const OUTLINE: &[(&str, &[u8])] = svg_list!(
     "wind",
     "world-search",
     "x",
+    // Aurora-drawn clothing for the Outfit Studio's "Extra icons" and places,
+    // in the Tabler outline style: Tabler has none of these (NOTICE.md)
+    "studio-bag",
+    "studio-belt",
+    "studio-bodysuit",
+    "studio-boot",
+    "studio-bra",
+    "studio-dress",
+    "studio-earring",
+    "studio-ears",
+    "studio-glove",
+    "studio-hat",
+    "studio-heel",
+    "studio-jacket",
+    "studio-lipstick",
+    "studio-necklace",
+    "studio-panties",
+    "studio-pants",
+    "studio-ring",
+    "studio-shorts",
+    "studio-skirt",
+    "studio-stockings",
+    "studio-suit",
+    "studio-tail",
+    "studio-top",
+    "studio-vest",
+    "studio-wings",
 );
 
 /// Embedded Tabler filled icons, named `<Tabler name>-filled`.
@@ -349,6 +395,7 @@ const FILLED: &[(&str, &[u8])] = svg_list!(
     "current-location",
     "dashboard",
     "database",
+    "diamond",
     "device-cctv",
     "device-desktop",
     "device-floppy",
@@ -475,6 +522,7 @@ const FILLED: &[(&str, &[u8])] = svg_list!(
     "playlist",
     "point",
     "pointer",
+    "puzzle",
     "quote",
     "radar",
     "receipt",
@@ -871,6 +919,22 @@ pub(crate) fn embedded(name: &str) -> bool {
 /// of the ban walls does.
 pub(crate) fn svg(name: &str) -> Option<&'static [u8]> {
     OUTLINE.iter().chain(FILLED).find(|(n, _)| *n == name).map(|(_, svg)| *svg)
+}
+
+/// The name of an embedded Tabler icon as the lists here hold it: for an
+/// icon whose name was read from a file. None for a name this build does
+/// not have.
+pub(crate) fn embedded_name(name: &str) -> Option<&'static str> {
+    OUTLINE.iter().chain(FILLED).map(|(n, _)| *n).find(|n| *n == name)
+}
+
+/// The names of the embedded Tabler icons, sorted, for a picker; a skin's
+/// own images and the inventory's aliases are left out.
+pub(crate) fn embedded_names() -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = OUTLINE.iter().chain(FILLED).map(|(name, _)| *name).collect();
+    names.sort_unstable();
+    names.dedup();
+    names
 }
 
 /// The embedded icon an alias stands for: the Legacy Viewer's names of `ALIASES`,

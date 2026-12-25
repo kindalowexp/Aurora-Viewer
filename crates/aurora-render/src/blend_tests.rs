@@ -252,6 +252,7 @@ const FLAG_PBR:u32={pbr}u;
 const FLAG_TERRAIN:u32={terrain}u;
 const FLAG_EMISSIVE_MASK:u32={emissive}u;
 const FLAG_PICK_IGNORES_ALPHA:u32={ignores_alpha}u;
+const FLAG_OBJECT_MASK_PICK:u32={object_mask}u;
 const FLAG_IGNORE_OBJECT_PICK:u32={ignore_object}u;
 struct Frame {{ soft:vec4<f32> }};
 var<private> frame:Frame;
@@ -278,6 +279,7 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
         terrain = flags::TERRAIN,
         emissive = flags::EMISSIVE_MASK,
         ignores_alpha = flags::PICK_IGNORES_ALPHA,
+        object_mask = flags::OBJECT_MASK_PICK,
         ignore_object = flags::IGNORE_OBJECT_PICK,
     );
     let _gpu = crate::test_gpu::lock();
@@ -290,8 +292,9 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
         label: Some("production pick thresholds"),
         source: wgpu::ShaderSource::Wgsl(source.into()),
     });
-    // Last column repeats the solid texel with Ignore Object enabled.
-    let alphas = [0, 1, 31, 32, 33, 128, 255, 255];
+    // The eighth column repeats the solid texel with Ignore Object enabled,
+    // the last one the clear texel on a skin an alpha is drawn on.
+    let alphas = [0, 1, 31, 32, 33, 128, 255, 255, 0];
     let mut records = Vec::<[u32; 16]>::new();
     for row in 0..32 {
         for (column, alpha) in alphas.into_iter().enumerate() {
@@ -303,8 +306,10 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
                 flags::ALPHA_BLEND
             };
             rec[3] = if kind < 2 { flags::WORLD_BLEND_PICK } else { 0 };
-            if column == 7 {
-                rec[3] |= flags::IGNORE_OBJECT_PICK;
+            match column {
+                7 => rec[3] |= flags::IGNORE_OBJECT_PICK,
+                8 => rec[3] |= flags::PICK_IGNORES_ALPHA,
+                _ => rec[3] |= flags::OBJECT_MASK_PICK,
             }
             rec[4] = alpha;
             rec[11] = if row % 8 < 4 { 1.0_f32 } else { 0.01_f32 }.to_bits();
@@ -320,7 +325,7 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
     let (texture, view) = crate::renderer::make_view(
         &device,
         "pick threshold pixels",
-        8,
+        9,
         32,
         crate::drawn_pick::FORMAT,
         1,
@@ -387,9 +392,9 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
         pass.set_pipeline(&pipeline);
         pass.set_bind_group(0, &group, &[]);
         for row in mode * 8..(mode + 1) * 8 {
-            for column in 0..8 {
+            for column in 0..9 {
                 pass.set_viewport(column as f32, row as f32, 1.0, 1.0, 0.0, 1.0);
-                let record = row * 8 + column;
+                let record = row * 9 + column;
                 pass.draw(0..3, record..record + 1);
             }
         }
@@ -405,7 +410,7 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
             },
         },
         wgpu::Extent3d {
-            width: 8,
+            width: 9,
             height: 32,
             depth_or_array_layers: 1,
         },
@@ -420,7 +425,9 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
         let kind = row % 4;
         let tint = if row % 8 < 4 { 1.0 } else { 0.01 };
         for (column, alpha) in alphas.into_iter().enumerate() {
-            let blocks = if visible || (left && kind < 2) {
+            let blocks = if column == 8 {
+                visible || !left || kind >= 2
+            } else if visible || (left && kind < 2) {
                 alpha > 32
             } else if kind == 1 || kind == 3 {
                 alpha as f32 / 255.0 * tint >= 0.5
@@ -430,7 +437,7 @@ fn sample_tex(t:u32,uv:vec2<f32>)->vec4<f32> {{return vec4<f32>(1.0,1.0,1.0,f32(
             let offset = row * 256 + column * 16;
             let actual = u32::from_le_bytes(bytes[offset..offset + 4].try_into().expect("record"));
             let expected = if blocks && !(column == 7 && left) {
-                (row * 8 + column + 1) as u32
+                (row * 9 + column + 1) as u32
             } else {
                 0
             };

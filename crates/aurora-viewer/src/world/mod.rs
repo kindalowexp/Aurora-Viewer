@@ -231,6 +231,7 @@ pub mod outfit;
 pub mod outfit_backup;
 pub mod outfit_folders;
 pub mod outfit_paste;
+pub mod outfit_studio;
 pub mod parcel_env;
 pub mod parcel_visibility;
 pub mod parked;
@@ -697,6 +698,8 @@ pub struct World {
     pub hud_zoom: f32,
     pub hud_scales: hud_scale::HudScales,
     pub hud_locks: hud_lock::HudLocks,
+    /// The Outfit Studio's roles, categories, drafts and history (`outfit_studio`).
+    pub outfit_studio: outfit_studio::store::Store,
     /// Names of our temporary attachments (temp_attachments.rs).
     pub temp_attachment_names: temp_attachments::TempAttachmentNames,
     pub hover_height: hover_height::HoverHeight,
@@ -808,6 +811,12 @@ pub struct World {
     bake_refreshes: HashMap<Uuid, u64>,
     shape_preview: Option<Vec<u8>>,
     preview_bakes: HashMap<usize, Uuid>,
+    /// The previewed bakes are the skin an alpha is drawn on
+    /// (`alpha_paint::show`), not the wearable editor's.
+    paints_bakes: bool,
+    /// Objects we wear (their roots) left out of our own picture while an
+    /// alpha is drawn on the body (`alpha_paint::aside`).
+    worn_aside: std::collections::HashSet<Uuid>,
     /// Our own bakes as last sent (local_bakes.rs). The region does not send
     /// our appearance back after a change (OpenSim sends it to the others),
     /// so ours shows them as LLVOAvatarSelf shows its own composites.
@@ -1360,6 +1369,7 @@ impl World {
             hud_zoom: 1.0,
             hud_scales: Default::default(),
             hud_locks: Default::default(),
+            outfit_studio: Default::default(),
             temp_attachment_names: Default::default(),
             hover_height: Default::default(),
             favorites: Default::default(),
@@ -1432,6 +1442,8 @@ impl World {
             bake_refreshes: HashMap::new(),
             shape_preview: None,
             preview_bakes: HashMap::new(),
+            paints_bakes: false,
+            worn_aside: Default::default(),
             local_bakes: HashMap::new(),
             shape_preview_generation: 0,
             shape_tweens: Default::default(),
@@ -3740,10 +3752,39 @@ impl World {
     }
 
     pub fn preview_bakes(&mut self, bakes: HashMap<usize, Uuid>) {
-        if self.preview_bakes != bakes {
+        self.show_preview(bakes, false);
+    }
+
+    /// The same for the skin an alpha is drawn on: the pointer finds its
+    /// hidden spots too ([`Self::paints_on`]).
+    pub fn paint_bakes(&mut self, bakes: HashMap<usize, Uuid>) {
+        self.show_preview(bakes, true);
+    }
+
+    /// Whether `texture` is our own skin with an alpha being drawn on it.
+    pub fn paints_on(&self, texture: Uuid) -> bool {
+        self.paints_bakes && texture != crate::scene::avatar::IMG_INVISIBLE && self.preview_bakes.values().any(|id| *id == texture)
+    }
+
+    fn show_preview(&mut self, bakes: HashMap<usize, Uuid>, paints: bool) {
+        if self.preview_bakes != bakes || self.paints_bakes != paints {
             self.preview_bakes = bakes;
+            self.paints_bakes = paints;
             let agent = self.agent_id;
             self.refresh_bakes(&agent);
+        }
+    }
+
+    pub fn worn_aside(&self) -> &std::collections::HashSet<Uuid> {
+        &self.worn_aside
+    }
+
+    /// Sets these worn objects aside, on this viewer only, and brings every
+    /// other one back: the scene flags the objects again.
+    pub fn set_worn_aside(&mut self, roots: std::collections::HashSet<Uuid>) {
+        if self.worn_aside != roots {
+            self.worn_aside = roots;
+            self.photo_isolation.version = self.photo_isolation.version.wrapping_add(1);
         }
     }
 
@@ -3878,6 +3919,7 @@ impl World {
                 self.tp_storage = tphistory::HistoryStorage::load(account.join(tphistory::TELEPORT_HISTORY_FILE));
                 self.hud_scales = hud_scale::HudScales::load(account.join(hud_scale::FILE));
                 self.hud_locks = hud_lock::HudLocks::load(account.join(hud_lock::FILE));
+                self.outfit_studio = outfit_studio::store::Store::load(outfit_studio::store::path(&account));
                 self.derender = derender::Derender::load(account.join(derender::FILE));
                 self.friends_only.reload = true;
                 self.media_filter = crate::media::filter::MediaFilter::load(account.join(crate::media::filter::FILE));

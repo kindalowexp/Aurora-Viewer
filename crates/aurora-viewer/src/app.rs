@@ -246,6 +246,7 @@ mod power_saving;
 mod sound_explorer;
 // Bug report form (disabled, see main.rs):
 // mod bug_report;
+mod alpha_paint;
 mod alt_graph;
 mod avatar_health;
 mod avatar_reload;
@@ -345,6 +346,7 @@ mod object_menu_demo;
 mod outfit_batch;
 mod outfit_hd;
 mod outfit_portrait;
+mod outfit_studio;
 mod outside;
 mod own_motion;
 mod pay;
@@ -385,6 +387,8 @@ mod spinning_cat;
 mod stand_fidget;
 mod stand_fly;
 mod stream_list;
+mod studio_photos;
+mod studio_versions;
 mod suggest_demo;
 mod task_notecards;
 mod teleport_lookup;
@@ -1642,6 +1646,11 @@ pub struct App {
     /// The outfits' batch portraits, from their window's opening.
     outfit_batch: Option<outfit_batch::Batch>,
     appearance_ui: ui::appearance::AppearanceUi,
+    outfit_studio_ui: ui::outfit_studio::State,
+    /// What the Outfit Studio follows besides its window (`app/outfit_studio.rs`).
+    outfit_studio: outfit_studio::Studio,
+    /// An alpha layer drawn on the avatar (`alpha_paint`).
+    alpha_paint: alpha_paint::AlphaPaint,
     shape_ui: crate::shape_editor::State,
     shape_camera: Option<Camera>,
     physics_ui: crate::physics_editor::State,
@@ -3050,6 +3059,9 @@ impl App {
             outfit_portrait: None,
             outfit_batch: None,
             appearance_ui,
+            outfit_studio_ui: Default::default(),
+            outfit_studio: Default::default(),
+            alpha_paint: Default::default(),
             shape_ui: Default::default(),
             shape_camera: None,
             physics_ui: Default::default(),
@@ -4578,6 +4590,9 @@ impl App {
         self.chat_ui = ChatUi::from_settings(&self.settings);
         self.ao_agent = uuid::Uuid::nil();
         self.appearance_ui = Default::default();
+        self.alpha_paint_session_ended();
+        self.outfit_studio_ui = Default::default();
+        self.outfit_studio = Default::default();
         self.shape_ui = Default::default();
         self.shape_camera = None;
         self.physics_ui = Default::default();
@@ -4762,6 +4777,10 @@ impl App {
                 self.outfit_hd_uploaded(result);
                 return;
             }
+            if self.alpha_paint_owns(request) {
+                self.alpha_paint_uploaded(result);
+                return;
+            }
             if self.build.material_uploads.remove(&request) {
                 match result {
                     Ok(receipt) => {
@@ -4790,7 +4809,7 @@ impl App {
             return;
         }
         if let NetEvent::InventoryCreated(item) = ev {
-            if self.physics_created(&item) {
+            if self.physics_created(&item) || self.alpha_paint_created(&item) {
                 return;
             }
             let Some(item) = self.particle_script_created(item) else {
@@ -4955,6 +4974,10 @@ impl App {
             }
             if self.welcome_wears.owns(request) {
                 self.welcome_wear_result(request, result);
+                return;
+            }
+            if self.outfit_studio.versions.owns(request) {
+                self.studio_version_result(request, result);
                 return;
             }
             if self.world_edits.remove(&request) {
@@ -5146,6 +5169,7 @@ impl App {
                         }
                     }
                     Err(reason) => {
+                        self.studio_wear_refused(request);
                         self.appearance_ui.attachments.clear();
                         self.inventory_ui.message.clone_from(&reason);
                         self.appearance_ui.message = reason;
@@ -5673,7 +5697,8 @@ impl App {
                         self.director.level_roll_on_close();
                     }
                     // the cameras the appearance editor, VR, the outfit
-                    // portrait and Avatar Studio give back when they let go
+                    // portrait, Avatar Studio and the drawing of an alpha
+                    // give back when they let go
                     // arrive too (a flycam or a tilt kept in one would
                     // otherwise come back with it), like the sit response
                     // VR's saved camera receives; Avatar Studio's is
@@ -5683,6 +5708,7 @@ impl App {
                         self.vr_camera.as_mut(),
                         self.outfit_portrait.as_mut().map(|s| &mut s.camera),
                         self.studio_photo_session.as_mut().map(|s| &mut s.camera),
+                        self.alpha_paint.kept_camera(),
                     ];
                     for camera in saved.into_iter().flatten() {
                         camera.on_teleport_arrival(&self.settings.camera, local);
@@ -8694,9 +8720,14 @@ impl App {
 
     fn confirm_exit(&mut self, action: ui::exit::Action) {
         if action != ui::exit::Action::Cancel
-            && (!self.close_wearable_editor() || !self.script_editors.prepare_exit() || !self.texture_library.prepare_exit(&self.egui_ctx))
+            && (!self.alpha_paint_may_leave()
+                || !self.close_wearable_editor()
+                || !self.script_editors.prepare_exit()
+                || !self.texture_library.prepare_exit(&self.egui_ctx))
         {
             self.exit_prompt.open = false;
+            // (a later Quit is no restart into VR)
+            self.restart_into_vr = false;
             return;
         }
         if !self.exit_prompt.confirm(action, Instant::now()) {
@@ -10474,6 +10505,7 @@ impl App {
     }
 
     fn on_left_release(&mut self) {
+        self.alpha_paint_release();
         let release = self.mouse_release();
         if self.clicks.waiting() {
             // after the press it ends, which still waits for its depth
@@ -11823,6 +11855,7 @@ impl App {
         images.extend(self.contacts_people_ui.wanted_images.drain());
         images.extend(self.build.ui.wanted_images.drain());
         images.extend(self.appearance_ui.wanted_images.drain());
+        images.extend(self.outfit_studio_ui.wanted_images.drain());
         images.extend(self.inventory_ui.wanted_images.drain());
         images.extend(self.conversation_log_ui.wanted_images.drain());
         images.extend(self.texture_library.wanted_images.drain());
@@ -12634,6 +12667,7 @@ impl App {
         // has arrived (its root listing would drop the folders added before)
         if self.demo && self.frame_count == 300 {
             self.demo_wearable_favorites();
+            self.demo_outfit_studio();
         }
         self.outfit_portrait_demo();
         self.outfit_batch_demo();
@@ -12933,6 +12967,9 @@ impl App {
             self.director.extra.shift(shift);
             if let Some(session) = &mut self.studio_photo_session {
                 session.camera.shift(shift);
+            }
+            if let Some(camera) = self.alpha_paint.kept_camera() {
+                camera.shift(shift);
             }
             if let Some(ap) = &mut self.autopilot {
                 ap.shift(shift);
@@ -13338,6 +13375,7 @@ impl App {
         self.director_frame(dt);
         self.director_pointer(&gfx.window);
         self.photo_isolate_frame(&mut gfx.renderer);
+        self.alpha_paint_frame(&mut gfx.renderer);
         self.studio_frame(&mut gfx.renderer, dt);
         let photo = self.photo_frame(&mut gfx.renderer);
         let window_aspect = w as f32 / h.max(1) as f32;
@@ -16095,6 +16133,7 @@ impl App {
         let tips_on = self.hover_tips_on();
         if matches!(self.screen, Screen::World)
             && !self.build.open
+            && !self.alpha_painting()
             && !self.alt
             && !self.ctrl
             && !self.shift
@@ -16234,6 +16273,10 @@ impl App {
                 full.platform_output.cursor_icon = egui::CursorIcon::NotAllowed;
                 full.platform_output.cursor_image = None;
             }
+        }
+        if self.alpha_painting() && !self.alt && !self.interface_under_cursor() {
+            full.platform_output.cursor_icon = egui::CursorIcon::Crosshair;
+            full.platform_output.cursor_image = None;
         }
         if self.typing_pointer.hidden_for(&self.egui_ctx) {
             // typing in a field (#3211): egui shows the pointer again by
@@ -16498,6 +16541,7 @@ impl App {
         self.poll_key_to_name();
 
         self.poll_outfit_photo(&gfx.renderer);
+        self.poll_studio_photo(&gfx.renderer);
         if let Some(request) = self.inventory_images.capture.take() {
             if !gfx.renderer.can_capture() {
                 // a surface that cannot be read back never answers: refused
@@ -19532,6 +19576,8 @@ impl App {
                 });
                 self.flush_build();
             }
+            // (a drawing not saved asks first)
+            BarAction::Logout if !self.alpha_paint_may_leave() => {}
             BarAction::Logout => {
                 self.ik_editor.stop_editing();
                 self.want_scene_capture = true;
@@ -24097,6 +24143,7 @@ impl App {
                 }
                 self.panels.appearance = open;
                 timed!("wearable_favorites_window", self.wearable_favorites_window(&ctx, &p));
+                timed!("outfit_studio_window", self.outfit_studio_window(&ctx, &p));
                 timed!("outfit_portrait_window", self.outfit_portrait_window(&ctx, &p));
                 timed!("outfit_batch_window", self.outfit_batch_window(&ctx, &p));
                 timed!("update_demo_shape_mesh", self.update_demo_shape_mesh());
@@ -29776,6 +29823,26 @@ impl ApplicationHandler for App {
                     // (arrows, Delete, Escape): none moves the avatar, the
                     // camera or the viewfinder meanwhile
                     if self.snapshots.reel.quick.is_open() {
+                        self.down.remove(&Input::key(code));
+                        return;
+                    }
+                    // the Outfit Studio under the pointer reads its keys
+                    // through egui (Escape over an opened place, 1 to 3 for
+                    // the camera, Delete on a worn piece, Ctrl+Z): the world
+                    // does not reset the camera or start the chat as well
+                    if pressed && ui::outfit_studio::takes_key(&self.egui_ctx, &ke.logical_key, code, mods) {
+                        self.down.remove(&Input::key(code));
+                        return;
+                    }
+                    // the Studio's photo mode reads Enter (take) and Escape
+                    // (cancel) through egui: no chat, no camera reset
+                    if pressed && !from_outside && self.studio_photo_takes_key(code, mods) {
+                        self.down.remove(&Input::key(code));
+                        return;
+                    }
+                    // so does drawing an alpha: Escape, Ctrl+Z, Ctrl+Y and
+                    // the brush's size
+                    if pressed && !from_outside && self.alpha_paint_takes_key(code, mods) {
                         self.down.remove(&Input::key(code));
                         return;
                     }

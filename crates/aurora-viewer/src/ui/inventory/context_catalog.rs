@@ -944,6 +944,9 @@ fn build_mode(
             );
         }
     }
+    if folder.is_some() || all {
+        studio_hidden(&mut c, &organize, inv, &ids, facts);
+    }
     c.divider("links", &organize);
     let paste_links = ready
         && single
@@ -1410,6 +1413,41 @@ pub(super) fn properties_windows(st: &mut InventoryUi, ids: Vec<Uuid>) {
                 open: false,
             });
         }
+    }
+}
+
+/// "Hide from the Outfit Studio" on the selected folders of the user's own
+/// (`hidden::can_hide`), "Show in the Outfit Studio" once they all are
+/// hidden: one row for the whole selection, as "Protect folder" does. Kept
+/// in the Studio's file on this computer only; no row before that file is
+/// read. Greyed for folders already hidden through a parent folder.
+/// Aurora's own: none of the reference viewers has an Outfit Studio.
+fn studio_hidden(c: &mut Catalog, zone: &str, inv: &Inventory, ids: &[Uuid], facts: &Facts) {
+    use crate::world::outfit_studio::hidden;
+    let hide = aurora_i18n::tr!("outfit-studio-hidden-inventory-hide");
+    let action = |folders: Vec<Uuid>, on: bool| InvAction::OutfitStudioHidden { folders, hidden: on };
+    if c.editing {
+        c.invoke("outfit-studio-hidden", zone, "eye-off", hide, false, action(Vec::new(), true));
+        return;
+    }
+    let Some(set) = facts.studio_hidden.as_ref() else {
+        return;
+    };
+    let folders: Vec<Uuid> = ids.iter().copied().filter(|id| hidden::can_hide(inv, *id)).collect();
+    if folders.is_empty() {
+        return;
+    }
+    if folders.iter().all(|id| set.contains(id)) {
+        let label = aurora_i18n::tr!("outfit-studio-hidden-inventory-show");
+        c.invoke("outfit-studio-hidden", zone, "eye-filled", label, true, action(folders, false));
+        return;
+    }
+    let rest: Vec<Uuid> = folders.into_iter().filter(|id| !hidden::is_hidden(inv, *id, set)).collect();
+    if rest.is_empty() {
+        let label = aurora_i18n::tr!("outfit-studio-hidden-inventory-parent");
+        c.invoke("outfit-studio-hidden", zone, "eye-off", label, false, action(rest, true));
+    } else {
+        c.invoke("outfit-studio-hidden", zone, "eye-off", hide, true, action(rest, true));
     }
 }
 

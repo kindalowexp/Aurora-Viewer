@@ -258,7 +258,7 @@ pub fn error(error: Error) -> String {
         Error::Refused(_) | Error::Uncertain(_) => unreachable!("details handled above"),
         Error::Response => aurora_i18n::tr!("import-invalid-response"),
         Error::Unknown => aurora_i18n::tr!("import-unknown-outcome"),
-        Error::Verification => aurora_i18n::tr!("import-unverified"),
+        Error::Verification(_) => aurora_i18n::tr!("import-unverified"),
         Error::PriceChanged(_) => aurora_i18n::tr!("import-price-changed"),
     }
     .into()

@@ -371,7 +371,7 @@ impl App {
     }
 
     /// The window cursor in egui's points.
-    fn cursor_points(&self) -> egui::Pos2 {
+    pub(super) fn cursor_points(&self) -> egui::Pos2 {
         let ppp = self.egui_ctx.pixels_per_point();
         egui::pos2(self.cursor_pos.0 / ppp, self.cursor_pos.1 / ppp)
     }
@@ -416,6 +416,12 @@ impl App {
                 } else if !over_ui && self.in_world() && !self.camera.mouselook() {
                     // the photo viewfinder: the AF point goes where clicked
                     if self.viewfinder_click() {
+                        self.double_click.reset();
+                        self.double_press = false;
+                        return;
+                    }
+                    // an alpha drawn on the avatar: the brush
+                    if self.alpha_paint_press() {
                         self.double_click.reset();
                         self.double_press = false;
                         return;

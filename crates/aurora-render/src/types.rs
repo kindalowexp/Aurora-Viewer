@@ -164,6 +164,8 @@ pub mod flags {
     /// for a legacy material in emissive mask mode whatever the face's
     /// alpha, as LLVOVolume::lineSegmentIntersect ignores texture alpha
     /// there, also where `EMISSIVE_MASK` is dropped for a transparent face.
+    /// Without `OBJECT_MASK_PICK`: the skin an alpha is drawn on, whole for
+    /// every pick (`DrawRecord::set_painted_skin`).
     pub const PICK_IGNORES_ALPHA: u32 = 1 << 28;
     /// Bit 27 of flags[3]. World clicks skip this volume outside Build.
     pub const IGNORE_OBJECT_PICK: u32 = 1 << 27;
@@ -426,6 +428,13 @@ impl DrawRecord {
     /// flags[3]'s texture-animation mode and dimensions.
     pub fn set_world_blend_pick(&mut self, enabled: bool) {
         self.flags[3] = (self.flags[3] & !flags::WORLD_BLEND_PICK) | if enabled { flags::WORLD_BLEND_PICK } else { 0 };
+    }
+
+    /// The wearer's skin while an alpha is drawn on it: every pick finds its
+    /// clear texels. An emissive mask face, the other user of
+    /// `PICK_IGNORES_ALPHA`, keeps `OBJECT_MASK_PICK` beside it.
+    pub fn set_painted_skin(&mut self) {
+        self.flags[3] = (self.flags[3] & !flags::OBJECT_MASK_PICK) | flags::PICK_IGNORES_ALPHA;
     }
 
     pub fn set_ignore_object_pick(&mut self, ignored: bool) {

@@ -16,6 +16,7 @@
 
 mod agent;
 mod allocator;
+mod alpha_paint;
 mod alt_codes;
 mod ao;
 mod app;

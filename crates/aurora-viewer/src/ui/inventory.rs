@@ -366,6 +366,13 @@ pub enum InvAction {
     },
     /// The window's dual-panel button: two panes side by side, or one.
     DualPanel,
+    /// "Hide from the Outfit Studio" (`hidden` true) or "Show in the Outfit
+    /// Studio" on folders of the user's own: kept in the Studio's file on
+    /// this computer only (`world::outfit_studio::hidden`).
+    OutfitStudioHidden {
+        folders: Vec<Uuid>,
+        hidden: bool,
+    },
 }
 
 #[derive(Default)]
@@ -407,6 +414,10 @@ pub struct Facts {
     /// On an OpenSim grid (`World::home_grid`): "Restore to last position"
     /// keeps no-copy items there.
     pub opensim: bool,
+    /// The folders hidden from the Outfit Studio, for the folder menu's
+    /// "Hide from the Outfit Studio"; `None` while the Studio's file is
+    /// still being read (no row until then).
+    pub studio_hidden: Option<std::collections::BTreeSet<Uuid>>,
 }
 
 impl Facts {
@@ -457,6 +468,7 @@ impl Facts {
             // (LLLandmarksPanel::isActionEnabled: @tplm only)
             landmark_blocked: !world.rlva_landmark_button_enabled(),
             opensim: world.home_grid.is_some(),
+            studio_hidden: world.outfit_studio.data().map(|d| d.hidden_folders.clone()),
         }
     }
 

@@ -1,0 +1,19 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon aurora-studio-vest"
+>
+  <!-- Aurora-drawn (not a Tabler icon): a vest, for the Outfit Studio -->
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M8 3l4 8l4 -8l3 1v5c0 1.5 .4 2 1 3v8l-5 1l-3 -3l-3 3l-5 -1v-8c.6 -1 1 -1.5 1 -3v-5z" />
+  <path d="M12 11v7" />
+  <path d="M7 15h1.5" />
+  <path d="M15.5 15h1.5" />
+</svg>

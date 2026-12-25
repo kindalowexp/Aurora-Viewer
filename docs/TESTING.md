@@ -8893,6 +8893,7 @@ before (`amis`, `groupes`, `repere`, `historique`…) are still accepted.
 | `AURORA_DEMO_FEED=<url>` | Profile "Feed" tab on this page |
 | `AURORA_DEMO_APPEARANCE=<mode>` | Appearance window and outfits |
 | `AURORA_DEMO_WEARABLE_FAVORITES=1\|evening\|recent\|custom\|create\|import\|import-done` | Favorite Wearables window on the Appearance demo's favorites |
+| `AURORA_DEMO_OUTFIT_STUDIO=1\|looks\|categories\|icons\|history\|intro\|products\|product\|product-hair\|product-kit\|unpackers\|locked\|menu\|version\|pictures\|detached\|alpha` | Outfit Studio window on the Appearance demo's outfit, with made-up products from `products` on |
 | `AURORA_DEMO_AVATAR_STUDIO=1|white|reveal|cycle|pedestal|t-pose|a-pose|grounding|hover-height|hover-menu|environment|pose-cycle|pose-menu|lighting-menu|animation-editor|animation-editor-hover|animation-jump` | Studio backdrop, transitions, grounded poses, display hover height, lighting, menu previews and the native animation editor |
 | `AURORA_DEMO_OUTFITS=<count>[,closed][,scroll][,locate][,newest][,oldest][,favorites][,images]` | A large wardrobe in the Appearance demo: generated outfits, the window closed, scrolled or located on the current outfit, sorted by date, favorites or images |
 | `AURORA_DEMO_APPEARANCE_SIZE=<width>,<height>` | Size of the Appearance window in the Appearance demo |
@@ -13853,6 +13854,86 @@ Human grid validation: remember MFA for account A and B, restart the viewer, the
   from the window the notice was written in or any window the copy
   opened, ticks the next pinned groups, and the groups already copied to
   say "(copied)". "Clear selection" unticks every group.
+- **`AURORA_DEMO_OUTFIT_STUDIO=1|looks|categories|icons|history|intro|products|product|product-hair|product-kit|unpackers|locked|menu|version|pictures|detached|alpha`**: the Outfit Studio
+  window (Avatar menu › Outfit Studio, or the stack button in the
+  Appearance header) opens at frame 300 on the outfit of the Appearance demo
+  (seeded unless `AURORA_DEMO_APPEARANCE` or `AURORA_DEMO_WEARABLE_FAVORITES`
+  is set). The middle shows the worn look as places around the figure
+  (body, hair, top, bottom, combo, underwear, stockings, shoes, jewelry,
+  accessories), each with
+  the pictures of what is on it; one item is a favorite, one is moved to
+  Shoes by hand, one carries the custom category "Party", and the history
+  on the right has two moments, the newer one worn now. `1`: the items wardrobe;
+  `looks`: the My Outfits looks as cards; `categories`: the category and
+  rule editor; `icons`: its "Extra icons" pane, the icons by keyword;
+  `history`: the history opened large over the look; `intro`: the items wardrobe with the first-run help over the
+  look (three steps, the keys and "Got it"; the other modes start with it
+  dismissed, the "?" at the end of the top bar shows it again). Drag a card,
+  or an inventory item or folder, onto a place or anywhere on the look to
+  wear it there. A click on an empty place, or beside the pictures of a full
+  one, shows in the wardrobe what goes there, a second click every place
+  again (an opened place has a button for it). Resting the pointer on a card
+  or a picture of the look shows its large preview, in words alone on a wide
+  window, whose middle shows the piece big; over the window, Ctrl+Z undoes, Ctrl+Y goes forward again, Delete takes off
+  the piece under the pointer, Escape closes an opened place, Ctrl+F goes
+  to the search and 1, 2 and 3 turn the camera. The search looks for each
+  word on its own, in any order, in the names and then in the names of the
+  folders ("perky vela" finds the Vela Dress in `products`), and reads the
+  fancy letters of shop names as plain ones; the quick filters add up with
+  each other and with the Places menu (its "More kinds" holds hats, makeup,
+  tattoos…), a new search, filter or order starts the cards at the top, and
+  one that finds nothing says what was asked for, with a button to clear
+  it. "No copy" and "no modify" show on a picture under the pointer only.
+  The data stay in memory:
+  nothing is written to the account's `outfit_studio.json`.
+  The other modes add made-up products, wear a mesh body (Legacy, Perky) and
+  open on the "Not worn yet" filter, which brings every product in sight.
+  `products`: the wardrobe shows one card each for Vela Dress (four bodies in
+  three sizes, tags for its alpha and HUD), Juna Hair (sizes, chests, bangs,
+  a hat that also has a card of its own), Orla Boots (a left and a right
+  half, three feet heights) and Runa Blush (three colours in three
+  strengths); "Sena Skirt Unpacker" shows, its product being nowhere, and
+  "Vela Dress Unpacker" does not, which brings the "Unpackers" filter.
+  `product`: the dress's pick panel open, its rows Body and Size;
+  `product-hair`: the hair's, with its rows and its extras;
+  `product-kit`: a kit of tights in layers, with its Style and Color rows,
+  the waistband that takes the color of the hose and the switches of the
+  layers on top;
+  `unpackers`: the "Unpackers" filter lit, the dress's box alone under it;
+  `locked`: the "add, don't replace" lock of the dress and the Shuffle's lock
+  of the hair lit;
+  `menu`: the dress card's menu open, "Copy name" near its end;
+  `version`: "Make my own version" open on the dress, its name to type;
+  `pictures`: two whole outfits, "Mira Outfit" (worn) and "Nola Outfit",
+  whose pieces all show one picture of the outfit; the search holds "mira".
+  Each picture says in its bottom-right corner which piece it is (the harness
+  shows none: no word, and Accessories tells nothing), in the wardrobe, on
+  the look, in "Goes with it", in the opened place and in the preview;
+  "Also on cards with a picture" (Categories › Extra icons) takes them away;
+  `detached`: the Studio in a window of its own and the Side view chosen: the
+  avatar stands in the middle of the viewer's window, seen from the side.
+  The capture holds the viewer's window only, not the one outside;
+  `alpha`: an alpha drawn on the avatar for its leather jacket (Tools › Draw
+  an alpha, or "Create an alpha for this" in a card's menu): the Studio
+  is set aside for the panel at the left, and once the skin is there and
+  the camera has arrived (3 s) two strokes hide a cross on the chest. Check: the brush's ring follows the
+  pointer on the skin only; the eraser brings hidden skin back; a stroke goes
+  on over the waist and the neck; "Red" shows the same spots in red; Clothes
+  sets the jacket aside; Ctrl+Z, Ctrl+Y, `[` and `]`; Escape asks before a
+  drawing is lost; Alt and the wheel still move the camera. Saving in the
+  demo makes the textures and the layer in the demo's inventory only; on the
+  grid each part of the body painted costs one texture upload.
+  Capture at frame 620 or later, and at least 6 s after the panel shows
+  (frame 1500 at 180 pictures a second).
+  The product cards (one card for all bodies, sizes and builds of a product)
+  are best checked on the grid with a full inventory. Check that: a click on
+  a card with a version for the
+  worn body wears that one with its HUD and its alpha, never another body's;
+  a card with sizes opens its pick panel; a left piece goes on with its
+  right one; no HUD, alpha or unpacked box shows as a card beside its
+  product, while a box still to unpack does ("Show unpackers" shows them
+  all); two colours of one dress are two cards. "Ungroup" in a card's menu
+  breaks one up that holds two products.
 - **`AURORA_DEMO_WEARABLE_FAVORITES=1|evening|recent|custom|create|import|import-done`**: the
   Favorite Wearables window (the toolbar's Favorite wearables command, Me ›
   Favorite wearables) opens at frame 300 on the outfit of the Appearance demo (seeded

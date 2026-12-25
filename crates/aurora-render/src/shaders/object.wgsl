@@ -5481,7 +5481,10 @@ fn fs_pick(in: PickOut) -> @location(0) vec4<u32> {
     if (world_left && sample_tex(rec.tex.x, in.uv).a <= PICK_ALPHA_CUTOFF) {
         discard;
     }
-    if ((rec.flags.x & FLAG_ALPHA_MASK) != 0u && !world_left) {
+    // the skin an alpha is drawn on is found on its hidden spots too, or the
+    // eraser could not bring them back (DrawRecord::set_painted_skin)
+    let painted_skin = (rec.flags.w & (FLAG_PICK_IGNORES_ALPHA | FLAG_OBJECT_MASK_PICK)) == FLAG_PICK_IGNORES_ALPHA;
+    if ((rec.flags.x & FLAG_ALPHA_MASK) != 0u && !world_left && !painted_skin) {
         // (the level the scene samples: each texel of the target is a
         // pixel of the screen)
         let a = sample_tex(rec.tex.x, in.uv).a * rec.base_color.a;

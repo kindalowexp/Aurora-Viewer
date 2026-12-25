@@ -154,6 +154,14 @@ pub enum Action {
     /// closest to the body (LLAppearanceMgr::reorderWearable).
     PlaceLayer(Uuid, usize),
     Revert,
+    /// An outfit staged in the Outfit Studio saved to My Outfits without
+    /// wearing it: a new outfit named `name`, or the links of `over`
+    /// replaced. The Current Outfit is not touched (`staged_save`).
+    SaveStaged {
+        name: String,
+        items: Vec<Uuid>,
+        over: Option<Uuid>,
+    },
 }
 
 /// The picture of an outfit (LLOutfitGallery::refreshOutfit): the folder's
@@ -300,7 +308,7 @@ pub fn folder_links(inv: &Inventory, folder: Uuid) -> Vec<OutfitLink> {
     links
 }
 
-pub(super) fn item_link(it: &InvItem) -> OutfitLink {
+pub(crate) fn item_link(it: &InvItem) -> OutfitLink {
     OutfitLink {
         target: it.id,
         name: it.name.clone(),
@@ -684,11 +692,15 @@ fn wear_link(
         }
         let has_room = can_add_clothing(inv, current, kind);
         if layers == Layers::ReplaceTop || !has_room {
+            // of a kit the same layer goes, not the one worn over it
+            // (Outfit Studio, Aurora's own: `stack_kits`)
+            let own = super::outfit_studio::kit::layer_in(inv, id);
+            let same_layer = |l: &OutfitLink| own.is_some() && super::outfit_studio::kit::layer_in(inv, l.target) == own;
             let top = current
                 .iter()
                 .enumerate()
                 .filter(|(_, l)| same_type(l))
-                .max_by_key(|(_, l)| layer_rank(l, kind))
+                .max_by_key(|(_, l)| (same_layer(l), layer_rank(l, kind)))
                 .map(|(i, _)| i);
             if let Some(top) = top {
                 current.remove(top);
@@ -757,6 +769,9 @@ pub fn plan(inv: &Inventory, action: Action, worn: &HashMap<Uuid, u8>) -> Result
             },
             false,
         ));
+    }
+    if let Action::SaveStaged { name, items, over } = action {
+        return staged_save(inv, &name, &items, over).map(|change| (change, false));
     }
     let cof = cof(inv).ok_or(aurora_i18n::tr!("world-appearance-the-current-outfit-folder-is-unavailable"))?;
     if matches!(
@@ -1214,6 +1229,7 @@ pub fn plan(inv: &Inventory, action: Action, worn: &HashMap<Uuid, u8>) -> Result
         | Action::Category(..)
         | Action::Folders(_)
         | Action::DeleteFromOutfit { .. }
+        | Action::SaveStaged { .. }
         | Action::ExportJson(_)
         | Action::PickJson => {
             return Err(aurora_i18n::tr!("world-appearance-this-action-does-not-change-the-current-outfit").into());
@@ -1227,9 +1243,14 @@ pub fn plan(inv: &Inventory, action: Action, worn: &HashMap<Uuid, u8>) -> Result
     if change.folder == cof {
         drop_coalesced(inv, &mut change.links);
     }
+    // an outfit made and worn at once (an import) is stacked as it is worn
+    if change.folder == cof || (change.create.is_some() && change.cof.is_some()) {
+        stack_kits(inv, &mut change.links, &original_current);
+    }
     normalize_layers(inv, &mut change.links);
     if let Some((_, links)) = &mut change.cof {
         drop_coalesced(inv, links);
+        stack_kits(inv, links, &original_current);
         normalize_layers(inv, links);
     }
     if change.create.is_none()
@@ -1269,6 +1290,65 @@ pub fn plan(inv: &Inventory, action: Action, worn: &HashMap<Uuid, u8>) -> Result
         }
     }
     Ok((change, sync))
+}
+
+/// The outfit mutation of `Action::SaveStaged`: links to the originals in
+/// the staged order, clothing numbered within its wearable type as
+/// LLAppearanceMgr::updateClothingOrderingInfo numbers it
+/// (indra/newview/llappearancemgr.cpp), the bridge left out as every
+/// outfit leaves it out, the name held to Save as's rules.
+fn staged_save(inv: &Inventory, name: &str, items: &[Uuid], over: Option<Uuid>) -> Result<OutfitMutation, String> {
+    let mut seen = HashSet::new();
+    let mut order: HashMap<u32, u32> = HashMap::new();
+    let links: Vec<OutfitLink> = items
+        .iter()
+        .filter(|id| seen.insert(**id))
+        .filter_map(|id| inv.items.get(id))
+        .filter(|it| matches!(it.asset_type, 5 | 6 | 13) && !is_bridge(inv, it.id))
+        .map(|it| {
+            let mut link = item_link(it);
+            if it.asset_type == 5 {
+                let kind = it.flags & 0xff;
+                let next = order.entry(kind).or_default();
+                link.desc = format!("@{}", kind * 100 + *next);
+                *next += 1;
+            }
+            link
+        })
+        .collect();
+    if links.is_empty() {
+        return Err(aurora_i18n::tr!("outfit-json-empty").into());
+    }
+    if let Some(folder) = over {
+        require_outfit(inv, folder)?;
+        require_complete(inv, folder)?;
+        return Ok(OutfitMutation {
+            folder,
+            create: None,
+            links,
+            cof: None,
+        });
+    }
+    crate::text_validation::require(crate::text_validation::Policy::Ascii, name)?;
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 63 {
+        return Err(aurora_i18n::tr!("world-appearance-choose-a-name-of-1-to-63-characters").into());
+    }
+    let parent = system_folder(inv, FT_MY_OUTFITS).ok_or(aurora_i18n::tr!("world-appearance-the-my-outfits-folder-is-unavailable"))?;
+    let id = Uuid::new_v4();
+    Ok(OutfitMutation {
+        folder: id,
+        create: Some(InvFolder {
+            id,
+            parent,
+            name: name.into(),
+            type_default: FT_OUTFIT,
+            version: 1,
+            ..Default::default()
+        }),
+        links,
+        cof: None,
+    })
 }
 
 fn require_outfit(inv: &Inventory, id: Uuid) -> Result<(), String> {
@@ -1404,6 +1484,73 @@ fn normalize_layers(inv: &Inventory, links: &mut [OutfitLink]) {
     for kind in 4..=16 {
         for (order, link) in ordered_layers(inv, links, kind).into_iter().enumerate() {
             link.desc = format!("@{}", kind * 100 + order as u32);
+        }
+    }
+}
+
+/// Layers sold as a kit are worn in the order of their numbers (Outfit
+/// Studio, Aurora's own: `kit::layer_in`), where any other new layer goes on
+/// top. A layer that brings no place takes that of the layer of its kit it
+/// stands in for, `before` the change, in whatever order the resident wears
+/// them: a hose in another colour stays under the stars. One that stands in
+/// for none goes under the first higher number of its kit.
+fn stack_kits(inv: &Inventory, links: &mut [OutfitLink], before: &[OutfitLink]) {
+    use super::outfit_studio::kit;
+    use std::cmp::Reverse;
+    for kind in 4..=16 {
+        let mut layers = ordered_layers(inv, links, kind);
+        let kits: Vec<Option<(Uuid, u8)>> = layers.iter().map(|l| kit::layer_in(inv, l.target)).collect();
+        let new = |at: &usize| kits[*at].is_some() && layer_order(&layers[*at].desc, kind).is_none();
+        let (mut loose, mut order): (Vec<usize>, Vec<usize>) = (0..layers.len()).partition(new);
+        if loose.is_empty() {
+            continue;
+        }
+        // what lies now where each layer lay before, from the skin outwards
+        let mut before = before.to_vec();
+        let old: Vec<Uuid> = ordered_layers(inv, &mut before, kind).iter().map(|l| l.target).collect();
+        let mut seats: Vec<Option<usize>> = old.iter().map(|id| layers.iter().position(|l| l.target == *id)).collect();
+        // the same piece in another colour before another one of its number
+        for same in [true, false] {
+            for at in (0..layers.len()).filter(|at| kits[*at].is_some()) {
+                let left = |seat: &usize| {
+                    seats[*seat].is_none()
+                        && kit::layer_in(inv, old[*seat]) == kits[at]
+                        && (!same || kit::same_piece(inv, old[*seat], layers[at].target))
+                };
+                if !seats.contains(&Some(at))
+                    && let Some(seat) = (0..old.len()).find(left)
+                {
+                    seats[seat] = Some(at);
+                }
+            }
+        }
+        let seat_of = |at: usize| seats.iter().position(|own| *own == Some(at));
+        // the outermost first, then the highest number: what a layer goes
+        // under lies there before it
+        loose.sort_by_key(|at| match seat_of(*at) {
+            Some(seat) => (false, Reverse(seat), Reverse(0), *at),
+            None => (true, Reverse(0), Reverse(kits[*at].map_or(0, |(_, number)| number)), *at),
+        });
+        for at in loose {
+            let Some((folder, number)) = kits[at] else {
+                continue;
+            };
+            let place = |own: &usize| order.iter().position(|at| at == own);
+            let seat = seat_of(at);
+            let under = seat.and_then(|seat| seats[seat + 1..].iter().flatten().find_map(place));
+            let over = seat.and_then(|seat| seats[..seat].iter().rev().flatten().find_map(place));
+            let least = over.map_or(0, |slot| slot + 1);
+            let higher = |slot: &usize| kits[order[*slot]].is_some_and(|(own, above)| own == folder && above > number);
+            let slot = under.or_else(|| (least..order.len()).find(higher)).unwrap_or_else(|| {
+                let last = order.iter().rposition(|own| *own < at);
+                last.map_or(0, |slot| slot + 1).max(least)
+            });
+            order.insert(slot, at);
+        }
+        if order.iter().copied().ne(0..layers.len()) {
+            for (place, at) in order.into_iter().enumerate() {
+                layers[at].desc = format!("@{}", kind * 100 + place as u32);
+            }
         }
     }
 }
@@ -2169,7 +2316,7 @@ pub fn seed_duplicate_response(inv: &mut Inventory, agent: Uuid) {
     }
 }
 
-pub(super) fn demo_replace(inv: &mut Inventory, agent: Uuid, id: Uuid, links: &[OutfitLink]) {
+pub(crate) fn demo_replace(inv: &mut Inventory, agent: Uuid, id: Uuid, links: &[OutfitLink]) {
     let items: Vec<_> = links
         .iter()
         .map(|l| InvItem {
@@ -3088,6 +3235,69 @@ mod tests {
         link.desc = "@1501".into();
         assert!(dirty(&inv), "another layer is still a change");
     }
+    /// The Outfit Studio's Save: a staged outfit becomes an outfit of links to
+    /// the originals, clothing in its order, without touching what is worn.
+    #[test]
+    fn a_staged_outfit_is_saved_without_wearing_it() {
+        let mut inv = fixture();
+        let id = Uuid::from_u128;
+        let cof_before = folder_links(&inv, cof(&inv).expect("COF")).len();
+        let base_before = base(&inv);
+        let items = [id(714), id(715), id(722), id(718), id(718), id(0xDEAD), id(710)];
+        let save = |inv: &Inventory, name: &str, items: &[Uuid], over| {
+            plan(
+                inv,
+                Action::SaveStaged {
+                    name: name.into(),
+                    items: items.to_vec(),
+                    over,
+                },
+                &HashMap::new(),
+            )
+        };
+        let (change, wears) = save(&inv, "  Evening  ", &items, None).expect("save");
+        assert!(!wears);
+        assert!(change.cof.is_none(), "the worn outfit is not rewritten");
+        let created = change.create.as_ref().expect("a new outfit folder");
+        assert_eq!(created.name, "Evening");
+        assert_eq!(created.type_default, FT_OUTFIT);
+        assert_eq!(Some(created.parent), system_folder(&inv, FT_MY_OUTFITS));
+        let targets: Vec<Uuid> = change.links.iter().map(|l| l.target).collect();
+        assert_eq!(
+            targets,
+            [id(714), id(715), id(722), id(718), id(710)],
+            "each original once, unknown ids left out"
+        );
+        let desc = |target| {
+            change
+                .links
+                .iter()
+                .find(|l| l.target == target)
+                .map(|l| l.desc.clone())
+                .unwrap_or_default()
+        };
+        assert_eq!(desc(id(714)), "@1400");
+        assert_eq!(desc(id(715)), "@800");
+        assert_eq!(desc(id(722)), "@400");
+        assert_eq!(desc(id(718)), "", "an attachment keeps no layer");
+        demo_mutate(&mut inv, id(1), &change).expect("mutation");
+        assert_eq!(folder_links(&inv, change.folder).len(), 5);
+        assert_eq!(
+            folder_links(&inv, cof(&inv).expect("COF")).len(),
+            cof_before,
+            "nothing worn or taken off"
+        );
+        assert_eq!(base(&inv), base_before, "the worn base outfit stays");
+        // over an existing outfit: its links replaced, no new folder
+        let (change, _) = save(&inv, "", &[id(717)], Some(id(703))).expect("save over");
+        assert_eq!(change.folder, id(703));
+        assert!(change.create.is_none());
+        assert_eq!(change.links.iter().map(|l| l.target).collect::<Vec<_>>(), [id(717)]);
+        // refused: nothing to save, no name, a folder that is no outfit
+        assert!(save(&inv, "Empty", &[id(0xDEAD)], None).is_err());
+        assert!(save(&inv, "   ", &items, None).is_err());
+        assert!(save(&inv, "", &items, Some(cof(&inv).expect("COF"))).is_err());
+    }
     /// #4865: the worn Aurora bridge is never saved into an outfit (Save as
     /// or Save), stays linked in the COF, and is no change to the outfit,
     /// as the Legacy Viewer treats its own (FSLSLBridge, llappearancemgr.cpp).
@@ -3374,6 +3584,139 @@ mod tests {
         );
         assert!(layer_rank(&links[0], 14) > layer_rank(&links[1], 14));
         assert_eq!(layer_rank(&links[0], 5).0, u32::MAX, "another type's place");
+    }
+
+    #[test]
+    fn a_new_layer_of_a_kit_goes_under_the_layers_worn_over_it() {
+        let mut inv = fixture();
+        let (kit, own, blue) = (Uuid::from_u128(5000), Uuid::from_u128(5001), Uuid::from_u128(5002));
+        for (id, parent, name) in [
+            (kit, inv.root, "Kova - Layered Pantyhose FULL 2.4"),
+            (own, kit, "#variations"),
+            (blue, own, "Blue"),
+            (Uuid::from_u128(5003), inv.root, "Stockings"),
+        ] {
+            let info = InvFolder {
+                id,
+                parent,
+                name: name.into(),
+                type_default: -1,
+                version: 1,
+                ..Default::default()
+            };
+            let folder = crate::world::inventory::Folder {
+                info,
+                children: Vec::new(),
+                items: Vec::new(),
+                state: FetchState::Fetched,
+                library: false,
+            };
+            inv.folders.insert(id, folder);
+        }
+        let items = [
+            (5010, kit, "1 Kova - Waistband Black"),
+            (5011, kit, "1 Kova - Waistband Red"),
+            (5012, kit, "2 Kova - Pantyhose Black"),
+            (5013, kit, "2 Kova - Pantyhose Red"),
+            (5014, kit, "3 Kova - Swirl Overlay Legs Tintable"),
+            (5015, blue, "2 Kova - Pantyhose Red"),
+            (5016, inv.root, "2 Kova - Pantyhose Red"),
+            (5017, inv.root, "Moth Tattoo"),
+            // two products of their own in a folder of the user's
+            (5018, Uuid::from_u128(5003), "3 Stripe Socks White"),
+            (5020, kit, "3 Kova - Sock Black"),
+            (5021, kit, "3 Kova - Sock Red"),
+            (5022, kit, "3 Kova - Bow Black"),
+            (5023, kit, "3 Kova - Bow Red"),
+            (5019, Uuid::from_u128(5003), "2 Tone Tights Black"),
+        ];
+        let tattoo = |(n, parent, name): (u128, Uuid, &str)| InvItem {
+            id: Uuid::from_u128(n),
+            parent,
+            name: name.into(),
+            asset_type: 5,
+            inv_type: 18,
+            flags: 14,
+            base_mask: 0x7fffffff,
+            owner_mask: 0x7fffffff,
+            ..Default::default()
+        };
+        inv.add_items(items.map(tattoo).to_vec());
+        // the change made, and the tattoos worn from the skin outwards
+        let mut act = |action: Action| -> Vec<u128> {
+            let (change, _) = plan(&inv, action, &HashMap::new()).expect("a change of the outfit");
+            demo_mutate(&mut inv, Uuid::from_u128(1), &change).expect("the outfit is written");
+            let mut links = folder_links(&inv, cof(&inv).expect("COF"));
+            ordered_layers(&inv, &mut links, 14).iter().map(|l| l.target.as_u128()).collect()
+        };
+        // takes off and puts on as the Studio does
+        let force = |off: &[u128], on: &[u128]| Action::Force {
+            remove: off.iter().map(|n| Uuid::from_u128(*n)).collect(),
+            wear: on
+                .iter()
+                .map(|n| WearRequest {
+                    item: Uuid::from_u128(*n),
+                    replace: false,
+                    point: 0,
+                })
+                .collect(),
+        };
+        let skin = act(force(&[], &[]));
+        let over = |kit: &[u128]| [&skin[..], kit].concat();
+        for (off, on, worn, why) in [
+            (&[][..], &[5014, 5012][..], &[5012, 5014][..], "worn together: by their numbers"),
+            (&[5012], &[5013], &[5013, 5014], "another colour stays under the stars"),
+            (&[], &[5011], &[5011, 5013, 5014], "the waistband turned on later"),
+            (&[5011, 5013], &[5012, 5010], &[5010, 5012, 5014], "both back in black"),
+            (&[5012], &[5015], &[5010, 5015, 5014], "a version of the user's"),
+            (&[5015], &[5016], &[5010, 5014, 5016], "no layer of the kit: on top"),
+            (&[5016, 5014], &[5012], &[5010, 5012], "the stars off"),
+            (&[], &[5014], &[5010, 5012, 5014], "and on again"),
+        ] {
+            assert_eq!(act(force(off, on)), over(worn), "{why}");
+        }
+        // the waistband over the hose, by hand: other colours keep it there
+        let by_hand = act(Action::MoveLayer(Uuid::from_u128(5010), false));
+        assert_eq!(by_hand, over(&[5012, 5010, 5014]));
+        assert_eq!(act(force(&[5010], &[5011])), over(&[5012, 5011, 5014]));
+        assert_eq!(act(force(&[5012, 5011], &[5010, 5013])), over(&[5013, 5010, 5014]));
+        // under a tattoo of no kit: the hose in another colour and the
+        // waistband in one go, and back
+        assert_eq!(act(force(&[5013, 5010, 5014], &[5012])), over(&[5012]));
+        assert_eq!(act(force(&[], &[5017])), over(&[5012, 5017]));
+        assert_eq!(act(force(&[5012], &[5013, 5011])), over(&[5011, 5013, 5017]));
+        assert_eq!(act(force(&[5013, 5011], &[5012, 5010])), over(&[5010, 5012, 5017]));
+        // "Wear" takes the same layer of the kit off, not the topmost
+        let wear = |n: u128| Action::WearItem {
+            item: Uuid::from_u128(n),
+            replace: true,
+            point: 0,
+        };
+        assert_eq!(act(wear(5011)), over(&[5011, 5012, 5017]));
+        // two pieces of one number, by hand on both sides of the hose
+        assert_eq!(act(force(&[5011, 5017], &[5020, 5022])), over(&[5012, 5022, 5020]));
+        act(Action::MoveLayer(Uuid::from_u128(5020), true));
+        let by_hand = act(Action::MoveLayer(Uuid::from_u128(5020), true));
+        assert_eq!(by_hand, over(&[5020, 5012, 5022]));
+        assert_eq!(act(force(&[5020, 5012, 5022], &[5021, 5013, 5023])), over(&[5021, 5013, 5023]));
+        // what lies in one folder of legwear is no kit yet
+        assert_eq!(act(force(&[5021, 5013, 5023], &[5018])), over(&[5018]));
+        assert_eq!(act(force(&[], &[5019])), over(&[5018, 5019]));
+        // a look with links that have no place wears the same every time
+        let look = Uuid::from_u128(703);
+        for (loose, worn) in [(&[5013][..], &[5013, 5014][..]), (&[5010, 5012], &[5010, 5012, 5014])] {
+            let ids = std::iter::once(&5014).chain(loose);
+            let mut links: Vec<_> = ids.map(|n| item_link(&inv.items[&Uuid::from_u128(*n)])).collect();
+            links[0].desc = "@1400".into();
+            demo_replace(&mut inv, Uuid::from_u128(1), look, &links);
+            for _ in 0..3 {
+                let (change, _) = plan(&inv, Action::Wear(look, false), &HashMap::new()).expect("the look");
+                demo_mutate(&mut inv, Uuid::from_u128(1), &change).expect("the look is worn");
+                let mut links = folder_links(&inv, cof(&inv).expect("COF"));
+                let now: Vec<u128> = ordered_layers(&inv, &mut links, 14).iter().map(|l| l.target.as_u128()).collect();
+                assert_eq!(now, worn);
+            }
+        }
     }
 
     #[test]

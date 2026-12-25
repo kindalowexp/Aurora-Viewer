@@ -4054,7 +4054,7 @@ impl Scene {
                     renderer.cull.objects.set(idx, g.cull_object(idx, self.anchors.of(idx)));
                 }
             }
-        } else if iso.hides() || types.any_object() || world.avatar_studio || preview {
+        } else if iso.hides() || types.any_object() || world.avatar_studio || preview || !world.worn_aside().is_empty() {
             for &idx in synced {
                 if let Some(g) = self.gpu.get_mut(idx) {
                     (g.hidden, g.unseen) = left_out(idx, g.hud);
@@ -5869,6 +5869,9 @@ impl Scene {
                     && matches!(pbr_alpha, None | Some(1))
                     && matches!(legacy_alpha, None | Some(legacy_mat::alpha_mode::BLEND)),
             );
+            if world.paints_on(base_tex) {
+                rec.set_painted_skin();
+            }
             rec.set_anchor(anchor.map(|a| a.matrix));
             let record = if let Some(record) = kept_record(&mut had, fi as u8) {
                 renderer.records.renew(record, rec, prepared_joints);
@@ -6357,6 +6360,9 @@ impl Scene {
                     rec.base_color = [0.62, 0.58, 0.66, 1.0];
                 }
                 rec.tex[0] = slot;
+                if tex.is_some_and(|t| world.paints_on(t)) {
+                    rec.set_painted_skin();
+                }
                 rec.set_anchor(anchor);
                 let record = renderer.records.alloc(rec);
                 g.faces.push(FaceDraw {
